@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jodus迴歸分析互動實驗室｜手搖飲店的氣溫與銷售</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --bg:#FFFFFF;
+  --wash:#F3F0FF;       /* 淺天空藍底 */
+  --line:#DDD8F5;
+  --ink:#0A1045;
+  --ink2:#555B7A;
+  --muted:#7C819C;
+  --blue:#6C4BEF;       /* 主色：晴空藍（迴歸線、SSR） */
+  --blue-soft:#DDD8F5;
+  --coral:#D61FA3;      /* 強調色：珊瑚橘（你的線、殘差、SSE） */
+  --coral-soft:#F9DCF0;
+  --grey-seg:#555B7A;
+  --hilite:#F9E900;
+  --deep:#A3127B;   /* SST 總離差 */
+  --good:#2E9D63;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html{font-size:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.65;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* ---------- 頁首 ---------- */
+header.top{padding:22px clamp(16px,4vw,40px) 0;max-width:1320px;margin:0 auto}
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+.brand h1{margin:0;font-size:clamp(1.5rem,2.6vw,2.1rem);font-weight:900;letter-spacing:.02em}
+.brand h1 .eq{font-weight:500;color:var(--blue);font-size:.72em;margin-left:.4em;white-space:nowrap}
+.brand p{margin:0;color:var(--ink2);font-size:.98rem}
+
+/* ---------- 分頁 ---------- */
+nav.tabs{max-width:1320px;margin:16px auto 0;padding:0 clamp(16px,4vw,40px);display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--line);scrollbar-width:thin}
+nav.tabs button{flex:0 0 auto;border:0;background:none;padding:10px 16px 12px;font-size:1rem;font-weight:500;color:var(--ink2);cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px;border-radius:8px 8px 0 0}
+nav.tabs button .n{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--wash);color:var(--blue);font-size:.82em;font-weight:700;margin-right:6px}
+nav.tabs button:hover{background:var(--wash)}
+nav.tabs button[aria-selected="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--blue)}
+nav.tabs button[aria-selected="true"] .n{background:var(--blue);color:#fff}
+
+/* ---------- 主版面 ---------- */
+main{max-width:1320px;margin:0 auto;padding:18px clamp(16px,4vw,40px) 40px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:24px;align-items:start}
+main.full{grid-template-columns:1fr}
+main.full .stage{display:none}
+.stage{position:sticky;top:10px}
+.statbar{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;padding:10px 14px;background:var(--wash);border-radius:var(--r) var(--r) 0 0;font-size:.95rem}
+.statbar .lbl{color:var(--muted);font-size:.85rem;margin-right:4px}
+.statbar .big{font-size:1.15rem;font-weight:700}
+.statbar .lineeq{color:var(--blue);font-weight:700;font-size:1.15rem}
+.chartwrap{border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r) var(--r);background:#fff;position:relative}
+svg#chart text{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+svg#chart{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;user-select:none}
+.hint{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 2px 0;font-size:.88rem;color:var(--ink2)}
+.hint kbd{font-family:inherit;background:var(--wash);border:1px solid var(--line);border-radius:5px;padding:0 6px;font-size:.85em}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+
+/* ---------- 按鈕與控制項 ---------- */
+.btn{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.92rem;min-height:38px}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.btn.primary:hover{filter:brightness(1.08);color:#fff}
+.btn.coral{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:700}
+.btn[aria-pressed="true"]{background:var(--coral-soft);border-color:var(--coral);color:#A3127B;font-weight:700}
+label.chk{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:.95rem;padding:3px 0}
+label.chk input{width:18px;height:18px;accent-color:var(--blue)}
+input[type=range]{width:100%;accent-color:var(--coral);height:28px}
+input[type=number]{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff}
+
+/* ---------- 側欄 ---------- */
+.panel{display:none}
+.panel.on{display:block}
+.panel h2{font-size:1.35rem;margin:0 0 6px;font-weight:900}
+.panel h3{font-size:1.05rem;margin:22px 0 6px;font-weight:700}
+.panel p{margin:6px 0}
+.lead{color:var(--ink2)}
+.box{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:12px 0;background:#fff}
+.box.wash{background:var(--wash);border-color:transparent}
+.box.try{border-left:5px solid var(--coral)}
+.box.try h3{margin-top:0}
+.box.try ol{margin:4px 0;padding-left:1.3em}
+.box.try li{margin:3px 0}
+.tag{display:inline-block;font-size:.8rem;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--coral-soft);color:#A3127B;margin-right:6px;vertical-align:1px}
+.tag.blue{background:var(--blue-soft);color:#4B32B8}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:.95rem}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-weight:700}
+.num{font-weight:700}
+.c-blue{color:var(--blue)} .c-coral{color:#A3127B} .c-grey{color:var(--grey-seg)}
+.meter{height:14px;border-radius:7px;background:var(--wash);overflow:hidden;margin:6px 0}
+.meter > span{display:block;height:100%;background:var(--coral);border-radius:7px;transition:width .15s}
+.feedback{font-weight:700;margin-top:6px;min-height:1.6em}
+.feedback.ok{color:var(--good)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sl-row{display:grid;grid-template-columns:5.5em 1fr 4.2em;gap:8px;align-items:center;margin:6px 0}
+.sl-row output{text-align:right;font-weight:700}
+details.grad{margin:18px 0;border:1.5px dashed #B9AEF5;border-radius:var(--r);padding:4px 14px;background:#FBFAFF}
+details.grad summary{cursor:pointer;font-weight:700;padding:8px 0;color:#4B32B8}
+details.grad[open]{padding-bottom:12px}
+table.calc{border-collapse:collapse;width:100%;font-size:.86rem;margin:6px 0}
+table.calc th,table.calc td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.calc th{font-weight:700;color:var(--ink2);background:var(--wash);position:sticky;top:0}
+table.calc tfoot td{font-weight:700;border-top:2px solid var(--ink2);border-bottom:0}
+.scroll{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+td.pos{color:#4B32B8} td.neg{color:#A3127B}
+table.anova{border-collapse:collapse;width:100%;font-size:.92rem;margin:8px 0}
+table.anova th,table.anova td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right}
+table.anova th:first-child,table.anova td:first-child{text-align:left}
+table.anova thead th{background:var(--wash);color:var(--ink2)}
+table.anova tr.reg td:first-child{color:var(--blue);font-weight:700}
+table.anova tr.err td:first-child{color:#A3127B;font-weight:700}
+table.anova tr.tot td{font-weight:700;border-top:2px solid var(--ink2)}
+.datatable input{width:5.2em;border:1px solid var(--line);border-radius:6px;padding:2px 6px;text-align:right}
+.datatable td{text-align:center}
+.datatable button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:1.05rem}
+.datatable button:hover{color:var(--coral)}
+textarea{width:100%;min-height:90px;border:1.5px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:.9rem}
+.mini{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;background:#fff}
+.line-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lc{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;font-size:.92rem}
+.lc b.L{font-size:1.4rem;color:var(--blue);margin-right:6px;font-weight:900}
+.lc p{margin:4px 0 0}
+.stack{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:6px 0 2px;gap:2px;background:#fff}
+.stack span{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.85rem;min-width:0;white-space:nowrap;overflow:hidden;transition:flex-grow .15s}
+.stack .ssr{background:var(--blue)} .stack .sse{background:var(--coral)}
+.legend-row{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.88rem;color:var(--ink2)}
+.sw{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+
+/* ---------- 自測 ---------- */
+.quiz{max-width:860px}
+.q{border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin:14px 0}
+.q h3{margin:0 0 10px;font-size:1.05rem}
+.q .opts{display:grid;gap:8px}
+.q .opts button{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;cursor:pointer;font-size:.98rem;line-height:1.5}
+.q .opts button:hover{border-color:var(--blue)}
+.q .opts button.right{border-color:var(--good);background:#E7F6EE}
+.q .opts button.wrong{border-color:var(--coral);background:var(--coral-soft)}
+.q .exp{display:none;margin-top:10px;padding:10px 14px;background:var(--wash);border-radius:8px}
+.q .exp.on{display:block}
+.score{font-size:1.1rem;font-weight:700;margin:10px 0}
+footer{max-width:1320px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 30px;color:var(--muted);font-size:.85rem}
+
+
+/* ================= 16:9 投影畫布模式 ================= */
+body.stage{overflow:hidden;background:#E4DFF6;height:100vh}
+body.stage #app{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 0 1px #D3CCF2}
+body.stage{font-size:1rem}
+body.stage label.chk input{width:22px;height:22px}
+body.stage header.top{max-width:none;margin:0;padding:16px 40px 0;display:flex;align-items:flex-end;gap:20px;border-bottom:2px solid var(--line)}
+body.stage .brand{flex-direction:column;gap:0;padding-bottom:12px;flex:0 0 auto}
+body.stage .brand h1{font-size:34px;line-height:1.15}
+body.stage .brand h1 .eq{font-size:.72em}
+body.stage .brand p{font-size:18px}
+body.stage nav.tabs{margin:0;padding:0;border-bottom:0;flex:1 1 auto;justify-content:flex-start;overflow:visible}
+body.stage nav.tabs{gap:0}
+body.stage nav.tabs button{font-size:20px;padding:10px 11px 12px}
+body.stage .fsbtn{flex:0 0 auto;margin-bottom:12px;font-size:18px}
+body.stage main{max-width:none;margin:0;flex:1 1 auto;min-height:0;padding:18px 40px 10px;grid-template-columns:1120px 1fr;gap:36px;align-items:stretch}
+body.stage main.full{grid-template-columns:1fr}
+body.stage .stage{position:static;display:flex;flex-direction:column;min-height:0}
+body.stage main.full .stage{display:none}
+body.stage .statbar{font-size:20px;padding:10px 18px;gap:6px 30px}
+body.stage .statbar .lbl{font-size:18px}
+body.stage .statbar .big,body.stage .statbar .lineeq{font-size:28px}
+body.stage .chartwrap{flex:1 1 auto;min-height:0;display:flex}
+body.stage svg#chart{width:100%;height:100%}
+body.stage .toolbar{padding-top:6px}
+body.stage .hint{font-size:17px;padding-top:4px}
+body.stage .presets{margin-top:6px;gap:6px}
+body.stage .toolbar .btn{font-size:16px;min-height:34px;padding:3px 12px}
+body.stage .side{min-height:0;overflow-y:auto;padding-right:14px;scrollbar-width:thin}
+body.stage .panel h2{font-size:34px;line-height:1.3}
+body.stage .panel h3{font-size:24px;margin-top:18px}
+body.stage .btn{font-size:19px;min-height:44px}
+body.stage .lead,body.stage .panel p{line-height:1.6}
+body.stage .kv,body.stage table.anova{font-size:22px}
+body.stage table.calc{font-size:17px}
+body.stage .lc{font-size:18px;padding:10px 14px}
+body.stage .lc b.L{font-size:28px}
+body.stage .plots2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+body.stage .plots2 h3{font-size:19px;margin-top:10px}
+body.stage .stack{height:46px}
+body.stage .xsel-row .btn{min-height:40px}
+body.stage .stack span{font-size:19px}
+body.stage .sl-row{grid-template-columns:5.5em 1fr 4.5em}
+body.stage input[type=range]{height:34px}
+body.stage footer{max-width:none;margin:0;padding:0 40px 8px;font-size:15px}
+body.stage .quiz{max-width:none;height:100%;overflow-y:auto}
+body.stage #quizBox{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 22px;align-items:start}
+
+body.stage .q h3{font-size:21px}
+body.stage .q .opts button{font-size:18px;padding:8px 12px}
+body.stage .quiz h2{font-size:30px}
+body.stage .quiz .lead{margin:0 0 4px}
+body.stage .q .exp{margin-top:8px;padding:8px 12px;line-height:1.5}
+body.stage .q .exp{font-size:17px}
+body.stage .takeaway{font-size:19px;padding:12px 22px;margin-top:6px}
+body.stage .takeaway h3{font-size:22px;margin:0 0 4px}
+body.stage .takeaway ol{grid-template-columns:repeat(5,1fr);gap:4px 26px}
+body.stage .q{margin:6px 0;padding:12px 16px}
+body.stage .qfoot .score{margin:4px 0}
+body.stage main.full .side{overflow:visible}
+body:not(.stage) .fsbtn{display:none}
+/* 第 5 頁 x 選擇器 */
+.xsel{background:var(--wash);border-color:transparent}
+.xsel-row{display:grid;grid-template-columns:auto auto 1fr auto auto;gap:10px;align-items:center}
+.xsel-row .btn{padding:4px 12px}
+.xlbl{font-weight:700}
+.xpill{background:var(--hilite);color:#0A1045;font-weight:900;border-radius:999px;padding:2px 14px;white-space:nowrap}
+.takeaway{background:var(--blue);color:#fff;border-radius:var(--r);padding:14px 20px;margin-top:14px}
+.takeaway h3{margin:0 0 6px;color:#F9E900}
+.takeaway ol{margin:0;padding-left:1.4em;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 28px}
+.takeaway b{color:#F9E900}
+.qfoot{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+details.fold{margin:12px 0;border:1px solid var(--line);border-radius:var(--r);padding:2px 14px}
+details.fold summary{cursor:pointer;font-weight:700;padding:8px 0;color:var(--ink2)}
+details.fold[open]{padding-bottom:12px}
+.plots2 > div{min-width:0}
+
+@media (max-width:900px){
+  main{grid-template-columns:1fr}
+  .stage{position:static}
+  .line-cards{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="top">
+  <div class="brand">
+    <h1>Jodus迴歸分析互動實驗室 <span class="eq">ŷ = b₀ + b₁x</span></h1>
+    <p>手搖飲店：氣溫高 1°C，可以多賣幾杯？</p>
+  </div>
+<nav class="tabs" role="tablist" aria-label="單元步驟">
+  <button role="tab" data-tab="1" aria-selected="true"><span class="n">1</span>點出散布圖</button>
+  <button role="tab" data-tab="2" aria-selected="false"><span class="n">2</span>找最佳的線</button>
+  <button role="tab" data-tab="3" aria-selected="false"><span class="n">3</span>係數怎麼算</button>
+  <button role="tab" data-tab="4" aria-selected="false"><span class="n">4</span>迴歸的假設</button>
+  <button role="tab" data-tab="5" aria-selected="false"><span class="n">5</span>變異數分析</button>
+  <button role="tab" data-tab="6" aria-selected="false"><span class="n">6</span>t 檢定與信賴區間</button>
+  <button role="tab" data-tab="7" aria-selected="false"><span class="n">7</span>自我檢測</button>
+</nav>
+  <button class="btn fsbtn" id="fsBtn" title="全螢幕（F 鍵）">全螢幕</button>
+</header>
+
+<main id="main">
+  <!-- ===== 圖表區 ===== -->
+  <section class="stage" aria-label="散布圖">
+    <div class="statbar" id="statbar"></div>
+    <div class="chartwrap">
+      <svg id="chart" viewBox="0 0 680 470" role="img" aria-label="氣溫與銷售杯數的散布圖">
+        <defs><clipPath id="plotClip"><rect x="64" y="22" width="594" height="392"/></clipPath></defs><g id="layer"></g>
+      </svg>
+    </div>
+    <div class="toolbar"><div class="hint">
+      <span><kbd>點空白處</kbd> 新增資料點</span>
+      <span><kbd>拖曳</kbd> 移動</span>
+      <span><kbd>點兩下</kbd> 刪除</span>
+      <button class="btn" id="delMode" aria-pressed="false">刪除模式（觸控用）</button>
+    </div>
+    <div class="presets" aria-label="載入資料">
+      <button class="btn" data-preset="base">手搖飲 12 天資料</button>
+      <button class="btn" data-preset="curve">太熱反而不出門（曲線）</button>
+      <button class="btn" data-preset="funnel">愈熱愈難預測（漏斗）</button>
+      <button class="btn" data-preset="outlier">加一天颱風天（離群值）</button>
+      <button class="btn" data-preset="none">毫無關係</button>
+      <button class="btn" data-preset="clear">清空</button>
+    </div></div>
+  </section>
+
+  <!-- ===== 側欄 ===== -->
+  <section class="side">
+
+    <!-- ---------- 1 ---------- -->
+    <div class="panel on" data-panel="1">
+      <h2>先把數字變成散布圖</h2>
+      <p class="lead">巷口的手搖飲店記錄了 12 天的日均氣溫（x）和當天賣出的杯數（y）。每一天就是圖上的一個點。</p>
+
+      <div class="box try" id="guessBox">
+        <h3>先猜一猜</h3>
+        <p>看著這些點，你覺得氣溫每高 1°C，平均大約多賣幾杯？</p>
+        <div class="row2">
+          <input type="number" id="guessIn" placeholder="例如 5" step="0.5" aria-label="你的猜測（杯）">
+          <button class="btn primary" id="revealBtn">畫出迴歸線</button>
+        </div>
+        <p class="feedback" id="guessFb"></p>
+      </div>
+
+      <div id="afterReveal" hidden>
+        <h3>迴歸線函數</h3>
+        <p style="font-size:1.25rem" class="c-blue num" id="eq1"></p>
+        <dl class="kv">
+          <dt>斜率 b₁</dt><dd id="m1b1"></dd>
+          <dt>截距 b₀</dt><dd id="m1b0"></dd>
+        </dl>
+        <p id="b1mean"></p>
+        <p class="lead" style="font-size:.92rem">截距 b₀ 是「氣溫 0°C」時的預測值。這已經超出資料範圍，台灣也幾乎不會發生，所以 b₀ 通常只用來把線「定位」，不直接解讀它的意義。</p>
+
+        <h3>用迴歸線做預測</h3>
+        <div class="sl-row">
+          <span>明天氣溫</span>
+          <input type="range" id="x0" min="10" max="40" step="0.5" value="30" aria-label="預測用氣溫">
+          <output id="x0out">30°C</output>
+        </div>
+        <p id="predTxt"></p>
+        <p class="lead" style="font-size:.9rem" id="extrapWarn"></p>
+
+        <label class="chk"><input type="checkbox" id="showMeans1"> 顯示平均數 x̄、ȳ（迴歸線一定通過交點）</label>
+
+        <div class="box try">
+          <h3>動手試試</h3>
+          <ol>
+            <li>把最右上角的點往<strong>下</strong>拖，斜率怎麼變？</li>
+            <li>在右下角新增一個點，看一個點能把線「拉」多遠。</li>
+            <li>把點拖到靠近中間（x̄ 附近）上下移動，和拖動最邊緣的點相比，哪個對斜率影響大？</li>
+          </ol>
+        </div>
+      </div>
+
+      <details class="fold"><summary>資料表（可直接修改數字）</summary>
+      <div class="scroll" style="max-height:260px">
+        <table class="calc datatable" id="dataTable"></table>
+      </div>
+      <p style="margin-top:8px"><button class="btn" id="addRow">新增一列</button></p>
+      <details style="margin-top:6px">
+        <summary style="cursor:pointer;color:var(--ink2)">貼上自己的資料</summary>
+        <p style="font-size:.88rem;color:var(--ink2)">每列一筆，x 與 y 以逗號、空白或 Tab 分隔（可直接從試算表複製兩欄貼上）。</p>
+        <textarea id="pasteArea" placeholder="18, 196&#10;20, 205&#10;..."></textarea>
+        <button class="btn primary" id="pasteBtn" style="margin-top:6px">套用資料</button>
+        <span id="pasteMsg" style="margin-left:8px;font-size:.9rem"></span>
+      </details>
+      </details>
+    </div>
+
+    <!-- ---------- 2 ---------- -->
+    <div class="panel" data-panel="2">
+      <h2>哪一條線最好？</h2>
+      <p class="lead">用滑桿畫出<span class="c-coral num">你自己的線</span>。每個點到線的垂直距離叫做<strong>殘差</strong>（residual）：實際值減掉預測值。</p>
+      <p style="text-align:center">$$e_i = y_i - \hat{y}_i$$</p>
+
+      <div class="box">
+        <div class="sl-row"><span>截距 b₀</span><input type="range" id="ub0" min="-200" max="400" step="1" value="150" aria-label="你的截距"><output id="ub0o"></output></div>
+        <div class="sl-row"><span>斜率 b₁</span><input type="range" id="ub1" min="-10" max="20" step="0.1" value="3" aria-label="你的斜率"><output id="ub1o"></output></div>
+        <p style="margin-top:10px">你的線：<span class="c-coral num" id="ueq"></span></p>
+        <p>你的殘差平方和 SSE：<span class="num c-coral" id="usse"></span></p>
+        <div class="meter" aria-hidden="true"><span id="umeter"></span></div>
+        <p style="font-size:.9rem;color:var(--ink2)" id="uratio"></p>
+        <p class="feedback" id="ufb"></p>
+      </div>
+
+      <label class="chk"><input type="checkbox" id="showSq"> 把每個殘差畫成正方形（面積 = 殘差²）</label>
+      <label class="chk"><input type="checkbox" id="showOLS2"> 顯示最小平方法的迴歸線</label>
+      <p><button class="btn" id="snapOLS">把我的線移到最佳位置</button></p>
+
+      <h3>最小平方法（least squares）</h3>
+      <p>迴歸線就是讓「所有正方形面積加起來最小」的那條線：</p>
+      <p style="text-align:center">$$\min_{b_0,\,b_1}\ \text{SSE}=\sum_{i=1}^{n}\left(y_i-b_0-b_1x_i\right)^2$$</p>
+      <div class="box wash">
+        <p><strong>為什麼要平方，不直接把殘差加起來？</strong></p>
+        <p>1. 殘差有正有負，直接相加會互相抵銷。任何通過 (x̄, ȳ) 的線，殘差總和都剛好是 0，根本分不出好壞。</p>
+        <p>2. 平方會讓「離得很遠的點」受到較重的懲罰，所以線會盡量不要漏掉任何一點。</p>
+        <p>3. 平方後的函數可以微分，能算出唯一的公式解（下一頁就會看到）。</p>
+      </div>
+      <p class="lead" style="font-size:.92rem">也因為平方會放大大誤差，離群值對迴歸線的影響特別大，回到第 1 頁拖拖看就知道。</p>
+    </div>
+
+    <!-- ---------- 3 ---------- -->
+    <div class="panel" data-panel="3">
+      <h2>斜率與截距是怎麼算出來的？</h2>
+      <p class="lead">以平均數 (x̄, ȳ) 為中心把圖切成四塊。每個點都和中心形成一個長方形，寬是 x − x̄，高是 y − ȳ。</p>
+      <label class="chk"><input type="checkbox" id="showRects" checked> 顯示每個點的離差長方形</label>
+      <div class="legend-row" style="margin:4px 0 10px">
+        <span><span class="sw" style="background:var(--blue);height:10px"></span>右上、左下：乘積為正（推高斜率）</span>
+        <span><span class="sw" style="background:var(--coral);height:10px"></span>左上、右下：乘積為負（拉低斜率）</span>
+      </div>
+
+      <h3>步驟一　斜率 b₁</h3>
+      <p style="text-align:center">$$b_1=\frac{\sum (x_i-\bar{x})(y_i-\bar{y})}{\sum (x_i-\bar{x})^2}=\frac{S_{xy}}{S_{xx}}$$</p>
+      <p>分子是所有長方形面積的總和（紫色減桃紅色）；分母是 x 自己的離散程度。紫色長方形愈多，斜率就愈正。</p>
+      <p class="box wash num" id="b1steps"></p>
+
+      <h3>步驟二　截距 b₀</h3>
+      <p style="text-align:center">$$b_0=\bar{y}-b_1\bar{x}$$</p>
+      <p>把 (x̄, ȳ) 代入 ŷ = b₀ + b₁x 就能得到這個式子，所以<strong>迴歸線一定通過平均數交點</strong>。</p>
+      <p class="box wash num" id="b0steps"></p>
+
+      <details class="fold"><summary>展開計算表（隨圖上的點即時更新）</summary>
+      <div class="scroll"><table class="calc" id="calcTable"></table></div></details>
+
+      <div class="box try">
+        <h3>動手試試</h3>
+        <ol>
+          <li>把一個點從右上拖到右下，它的長方形會從紫色變成桃紅色，斜率跟著下降。</li>
+          <li>在 x̄ 那條直線上新增一個點，它的長方形寬度是 0，對斜率完全沒有貢獻。</li>
+        </ol>
+      </div>
+
+      <details class="grad">
+        <summary>研究所延伸：其他寫法與推導</summary>
+        <p>對 SSE 分別取 b₀、b₁ 的偏微分並令其為 0，可得<strong>正規方程式</strong>（normal equations）：</p>
+        <p style="text-align:center">$$\sum e_i=0,\qquad \sum x_i e_i=0$$</p>
+        <p>也就是說，殘差總和為 0，且殘差與 x 不相關。斜率也可以寫成相關係數乘上兩個標準差的比值：</p>
+        <p style="text-align:center">$$b_1=r\,\frac{s_y}{s_x}$$</p>
+        <p class="num" id="b1r"></p>
+        <p>延伸到多個自變數時，以矩陣表示為 $\mathbf{b}=(\mathbf{X}^{\top}\mathbf{X})^{-1}\mathbf{X}^{\top}\mathbf{y}$，概念完全相同：讓殘差平方和最小。</p>
+      </details>
+    </div>
+
+    <!-- ---------- 4 ---------- -->
+    <div class="panel" data-panel="4">
+      <h2>迴歸的四個假設：L・I・N・E</h2>
+      <p class="lead">這些假設是對<strong>誤差項</strong>（用殘差來觀察）的要求，不是對 x 或 y 本身的要求。用下方按鈕換成不同的資料，看看殘差圖怎麼變。</p>
+      <div class="presets" style="margin:8px 0 12px">
+        <button class="btn" data-preset="base">正常</button>
+        <button class="btn" data-preset="curve">曲線</button>
+        <button class="btn" data-preset="funnel">漏斗</button>
+        <button class="btn" data-preset="outlier">離群值</button>
+      </div>
+
+      <div class="plots2">
+        <div><h3>殘差圖（殘差 vs. 預測值 ŷ）</h3>
+        <svg class="mini" id="residPlot" viewBox="0 0 420 240" aria-label="殘差圖"></svg></div>
+        <div><h3>殘差直方圖</h3>
+        <svg class="mini" id="residHist" viewBox="0 0 420 240" aria-label="殘差直方圖"></svg></div>
+      </div>
+      <p style="font-size:.88rem;color:var(--ink2)">理想樣子：殘差圖的點隨機散在 0 這條線上下，看不出任何形狀；直方圖大致對稱、單峰。</p>
+
+      <div class="line-cards" style="margin-top:14px">
+        <div class="lc"><b class="L">L</b><strong>線性</strong>（Linearity）
+          <p>x 與 y 的平均關係是一條直線。<br><span class="c-coral">違反時</span>：殘差圖呈 U 形或倒 U 形（試試「曲線」）。這時 r 可能接近 0，但不代表沒有關係，只是關係不是直線。</p></div>
+        <div class="lc"><b class="L">I</b><strong>獨立性</strong>（Independence）
+          <p>各觀察值的誤差彼此無關。<br><span class="c-coral">注意</span>：散布圖看不出來，要從資料怎麼蒐集來判斷。例如連續 12 天的資料，昨天的生意可能影響今天。</p></div>
+        <div class="lc"><b class="L">N</b><strong>常態性</strong>（Normality）
+          <p>在每個 x 值下，誤差呈常態分配。<br><span class="c-coral">觀察</span>：殘差直方圖大致對稱、單峰，沒有極端值。</p></div>
+        <div class="lc"><b class="L">E</b><strong>變異數同質性</strong>（Equal variance）
+          <p>不論 x 大小，誤差的分散程度都相同。<br><span class="c-coral">違反時</span>：殘差圖呈漏斗狀（試試「漏斗」）。</p></div>
+      </div>
+
+      <div class="box wash" style="margin-top:14px">
+        <p><strong>為什麼要在意？</strong>假設成立時，最小平方法估計出來的係數才是不偏而且最有效率的，後面的 F 檢定、t 檢定與 p 值也才可信。假設不成立時，線還是畫得出來，但推論可能出錯。</p>
+      </div>
+
+      <details class="grad">
+        <summary>研究所延伸：常用的診斷方法</summary>
+        <p><strong>獨立性</strong>：Durbin–Watson 統計量（約 2 表示沒有一階自我相關；明顯小於 2 為正自我相關）。目前資料依輸入順序計算：<span class="num" id="dwVal"></span></p>
+        <p><strong>常態性</strong>：常態機率圖（Q-Q plot）、Shapiro–Wilk 檢定。樣本大時，依中央極限定理，係數的推論對常態假設較不敏感。</p>
+        <p><strong>變異數同質性</strong>：Breusch–Pagan 或 White 檢定；違反時可改用穩健標準誤（heteroskedasticity-consistent standard errors）。</p>
+        <p><strong>線性</strong>：加入 x² 項、對變數取對數，或改用非線性模型。</p>
+        <p><strong>影響點</strong>：槓桿值（leverage）與 Cook's 距離。第 1 頁的拖曳實驗就是在體驗「高槓桿點」的影響。</p>
+      </details>
+    </div>
+
+    <!-- ---------- 5 ---------- -->
+    <div class="panel" data-panel="5">
+      <h2>迴歸的變異數分析：變異被拆成兩塊</h2>
+      <p class="lead"><strong>選一個 x（或直接點圖上的點）</strong>。實際的 y 離平均數 ȳ 的總距離，可以拆成「迴歸線解釋掉的部分」和「解釋不了的殘差」。</p>
+      <div class="legend-row">
+        <span><span class="sw" style="background:var(--grey-seg)"></span>總離差</span>
+        <span><span class="sw" style="background:var(--blue)"></span>迴歸解釋</span>
+        <span><span class="sw" style="background:var(--coral)"></span>殘差</span>
+      </div>
+      <div class="box xsel">
+        <div class="xsel-row">
+          <span class="xlbl">選一個 x</span>
+          <button class="btn" id="xPrev" aria-label="上一個 x">◀</button>
+          <input type="range" id="xSel" aria-label="選取的氣溫 x">
+          <button class="btn" id="xNext" aria-label="下一個 x">▶</button>
+          <output id="xSelOut" class="xpill"></output>
+        </div>
+      </div>
+      <p class="box wash num" id="selInfo">先在圖上點一個點。</p>
+      <label class="chk"><input type="checkbox" id="showAllDecomp"> 顯示所有點的分解</label>
+
+      <h3>平方後加總：SST = SSR + SSE</h3>
+      <div class="stack" aria-hidden="true"><span class="ssr" id="stSSR">SSR</span><span class="sse" id="stSSE">SSE</span></div>
+      <p class="num" id="ssLine"></p>
+      <p>判定係數 <strong>R² = SSR / SST</strong> = <span class="num c-blue" id="r2b"></span>：銷售杯數的變異中，約有 <span class="num" id="r2pct"></span> 可以由氣溫的線性關係解釋。</p>
+
+      <h3>變異數分析表</h3>
+      <table class="anova" id="anovaTable"></table>
+      <div class="box wash">
+        <p><strong>F 檢定在問什麼？</strong> H₀：β₁ = 0（氣溫對杯數沒有線性解釋力）。</p>
+        <p>F = MSR / MSE，就是「每個自由度平均解釋掉的變異」和「每個自由度平均剩下的雜訊」的比值。F 愈大，表示迴歸線解釋的部分遠大於雜訊。</p>
+        <p class="num" id="fInterp"></p>
+      </div>
+      <details class="fold"><summary>看公式</summary>
+      <p style="text-align:center">$$\underbrace{(y_i-\bar{y})}_{\text{總離差}}=\underbrace{(\hat{y}_i-\bar{y})}_{\text{迴歸解釋}}+\underbrace{(y_i-\hat{y}_i)}_{\text{殘差}}$$</p>
+      <p style="text-align:center">$$\sum(y_i-\bar{y})^2=\sum(\hat{y}_i-\bar{y})^2+\sum(y_i-\hat{y}_i)^2$$</p>
+      </details>
+      <div class="box try">
+        <h3>動手試試</h3>
+        <ol>
+          <li>換成「毫無關係」的資料：SSR 幾乎為 0，F 很小，p 值很大。</li>
+          <li>把點拖得離線愈來愈遠：SSE 變大、R² 下降，F 也跟著下降。</li>
+          <li>只留 3 個點：誤差自由度只剩 1，即使 R² 很高，p 值也可能不顯著。</li>
+        </ol>
+      </div>
+
+      <p class="lead">F 檢定問的是「整條迴歸線有沒有解釋力」。下一頁用 t 檢定和信賴區間，直接檢驗斜率 β₁。</p>
+    </div>
+
+    <!-- ---------- 6 ---------- -->
+    <div class="panel" data-panel="6">
+      <h2>斜率是真的，還是運氣？</h2>
+      <p class="lead">這 12 天只是一組樣本。換另外 12 天，算出來的 b₁ 會不一樣。我們想知道：母體的斜率 β₁ 是不是真的不等於 0？</p>
+      <p style="text-align:center">H₀：β₁ = 0（氣溫和杯數沒有線性關係）　　H₁：β₁ ≠ 0</p>
+
+      <h3>步驟一　斜率的標準誤 SE(b₁)</h3>
+      <p style="text-align:center">$$SE(b_1)=\frac{s_e}{\sqrt{S_{xx}}},\qquad s_e=\sqrt{\text{MSE}}$$</p>
+      <p>SE(b₁) 表示「換一組樣本，b₁ 大概會晃動多少」。點離線愈散（s<sub>e</sub> 大），SE 愈大；x 分布得愈開（S<sub>xx</sub> 大），SE 愈小。</p>
+      <p class="box wash num" id="seSteps"></p>
+
+      <h3>步驟二　t 檢定</h3>
+      <p style="text-align:center">$$t=\frac{b_1-0}{SE(b_1)},\qquad df=n-2$$</p>
+      <p>t 表示 b₁ 離 0 有幾個標準誤遠。離得愈遠，愈不像是運氣造成的。</p>
+      <svg class="mini" id="tPlot" viewBox="0 0 420 210" aria-label="t 分配與觀察到的 t 值"></svg>
+      <p class="num" id="tTxt"></p>
+
+      <h3>步驟三　95% 信賴區間</h3>
+      <p style="text-align:center">$$b_1\pm t_{.025,\,n-2}\times SE(b_1)$$</p>
+      <svg class="mini" id="ciPlot" viewBox="0 0 420 110" aria-label="斜率的 95% 信賴區間"></svg>
+      <p class="num" id="ciTxt"></p>
+      <p class="lead" style="font-size:.92rem">左圖的淡紫色扇形，就是斜率落在信賴區間內的所有迴歸線，都通過 (x̄, ȳ)。</p>
+
+      <div class="box wash">
+        <p><strong>兩種方法，同一個結論</strong>：信賴區間<strong>不包含 0</strong> ⇔ t 檢定在 α = .05 下<strong>拒絕 H₀</strong>。</p>
+        <p>簡單迴歸只有一個自變數，所以 t² = F，和上一頁的 F 檢定結論相同：<span class="num" id="t2F"></span></p>
+      </div>
+
+      <div class="box try">
+        <h3>動手試試</h3>
+        <ol>
+          <li>把幾個點拖得離線遠一點：s<sub>e</sub> 變大 → SE 變大 → 扇形變寬、t 變小。</li>
+          <li>刪到只剩 4 個點：自由度變小，臨界值變大，區間明顯變寬。</li>
+          <li>換成「毫無關係」的資料：信賴區間跨過 0，無法拒絕 H₀。</li>
+        </ol>
+      </div>
+
+      <details class="grad">
+        <summary>研究所延伸：信賴區間的正確解讀與兩種區間估計</summary>
+        <p><strong>95% 的意思</strong>：如果重複抽樣很多次，每次都用同樣方法建立區間，約有 95% 的區間會涵蓋真正的 β₁。95% 描述的是方法的成功率，不是「β₁ 有 95% 機率落在這個特定區間」。</p>
+        <p><strong>平均反應的信賴區間 vs. 個別值的預測區間</strong>：預測「30°C 那幾天的平均杯數」用信賴區間；預測「明天這一天的杯數」要用預測區間，多了一項個別誤差，所以一定比較寬。兩者都在 x̄ 附近最窄，愈往兩端愈寬。</p>
+        <p style="text-align:center">$$\hat{y}_0\pm t\,s_e\sqrt{\frac{1}{n}+\frac{(x_0-\bar{x})^2}{S_{xx}}}\qquad \hat{y}_0\pm t\,s_e\sqrt{1+\frac{1}{n}+\frac{(x_0-\bar{x})^2}{S_{xx}}}$$</p>
+      </details>
+    </div>
+
+    <!-- ---------- 7 ---------- -->
+    <div class="panel quiz" data-panel="7">
+      <h2>自我檢測</h2>
+      <p class="lead">選一個答案，馬上就會看到解析。很多人第一次會在第 1、4、6 題選錯，錯了也沒關係，看解析就好。</p>
+      <div id="quizBox"></div>
+      <div class="qfoot"><p class="score" id="score"></p><button class="btn" id="quizReset">重新作答</button></div>
+    </div>
+  </section>
+</main>
+
+<footer>教學用資料：手搖飲店的氣溫與銷售杯數為虛構數字，僅供課堂示範。</footer>
+</div>
+
+<script>
+(() => {
+"use strict";
+/* ================= 統計函數 ================= */
+function lgamma(z){
+  const g=7,c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if(z<0.5) return Math.log(Math.PI/Math.abs(Math.sin(Math.PI*z)))-lgamma(1-z);
+  z-=1;let x=c[0];for(let i=1;i<g+2;i++)x+=c[i]/(z+i);
+  const t=z+g+0.5;return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(x);
+}
+function betacf(a,b,x){
+  const MAXIT=300,EPS=3e-14,FPMIN=1e-300;
+  let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;
+  if(Math.abs(d)<FPMIN)d=FPMIN;d=1/d;let h=d;
+  for(let m=1;m<=MAXIT;m++){
+    const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));
+    d=1+aa*d;if(Math.abs(d)<FPMIN)d=FPMIN;c=1+aa/c;if(Math.abs(c)<FPMIN)c=FPMIN;d=1/d;h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));
+    d=1+aa*d;if(Math.abs(d)<FPMIN)d=FPMIN;c=1+aa/c;if(Math.abs(c)<FPMIN)c=FPMIN;d=1/d;
+    const del=d*c;h*=del;if(Math.abs(del-1)<EPS)break;
+  }
+  return h;
+}
+function ibeta(x,a,b){
+  if(x<=0)return 0;if(x>=1)return 1;
+  const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));
+  return x<(a+1)/(a+b+2)? bt*betacf(a,b,x)/a : 1-bt*betacf(b,a,1-x)/b;
+}
+const fPval=(f,d1,d2)=> f<=0?1:ibeta(d2/(d2+d1*f),d2/2,d1/2);
+const tPval2=(t,df)=> ibeta(df/(df+t*t),df/2,0.5);
+function tCrit(df,alpha=0.05){let lo=0,hi=1000;for(let i=0;i<200;i++){const m=(lo+hi)/2;tPval2(m,df)>alpha?lo=m:hi=m;}return (lo+hi)/2;}
+
+function stats(pts){
+  const n=pts.length,S={n,ok:false};
+  if(n<1)return S;
+  const xbar=pts.reduce((s,p)=>s+p.x,0)/n, ybar=pts.reduce((s,p)=>s+p.y,0)/n;
+  let Sxx=0,Syy=0,Sxy=0;
+  for(const p of pts){const dx=p.x-xbar,dy=p.y-ybar;Sxx+=dx*dx;Syy+=dy*dy;Sxy+=dx*dy;}
+  Object.assign(S,{xbar,ybar,Sxx,Syy,Sxy});
+  if(n<2||Sxx<1e-12)return S;
+  const b1=Sxy/Sxx,b0=ybar-b1*xbar;
+  let SSE=0;const res=[];
+  for(const p of pts){const yh=b0+b1*p.x;res.push(p.y-yh);SSE+=(p.y-yh)**2;}
+  const SST=Syy,SSR=Math.max(0,SST-SSE);
+  const R2=SST>0?SSR/SST:NaN, r=(SST>0)?Sxy/Math.sqrt(Sxx*Syy):NaN;
+  Object.assign(S,{ok:true,b1,b0,SSE,SST,SSR,R2,r,res,dfR:1,dfE:n-2,dfT:n-1});
+  if(n>2){
+    S.MSR=SSR;S.MSE=SSE/(n-2);
+    S.F=S.MSE>0?S.MSR/S.MSE:Infinity;
+    S.p=S.MSE>0?fPval(S.F,1,n-2):0;
+    S.se=Math.sqrt(S.MSE);S.seb1=S.se/Math.sqrt(Sxx);
+    S.t=S.seb1>0?b1/S.seb1:Infinity;S.tc=tCrit(n-2);
+    S.ciL=b1-S.tc*S.seb1;S.ciU=b1+S.tc*S.seb1;
+    S.adjR2=1-(1-R2)*(n-1)/(n-2);
+    let num=0;for(let i=1;i<res.length;i++)num+=(res[i]-res[i-1])**2;
+    S.DW=SSE>0?num/SSE:NaN;
+  }
+  return S;
+}
+
+/* ================= 資料 ================= */
+let uid=0;
+const mk=(arr)=>arr.map(([x,y])=>({x,y,id:++uid}));
+function rng(seed){return ()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296;};}
+function gauss(r){let u=0,v=0;while(u===0)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const BASE=[[17,205],[19,200],[21,241],[22,237],[24,217],[25,282],[26,266],[28,298],[29,332],[31,314],[33,300],[35,325]];
+const PRESETS={
+  base:()=>mk(BASE),
+  curve:()=>{const r=rng(7);return mk([15,17,19,21,23,24,26,27,29,31,33,35,37].map(x=>[x,Math.round(330-1.15*(x-26)**2+gauss(r)*9)]));},
+  funnel:()=>{const sg=[1,-1,1,-1,-1,1,-1,1,1,-1,1,-1,-1,1,-1,1],mg=[.6,.9,.5,1,.7,.8,1,.6,.9,.7,1,.8,.6,1,.9,.7];return mk([15,16,18,19,21,22,24,25,27,28,30,31,33,34,36,37].map((x,i)=>[x,Math.round(40+8.5*x+sg[i]*mg[i]*(x-13)*3.6)]));},
+  outlier:()=>mk([...BASE,[34,120]]),
+  none:()=>{const r=rng(5);return mk(Array.from({length:14},()=>[Math.round((15+r()*22)*2)/2,Math.round(170+r()*170)]));},
+  clear:()=>[]
+};
+
+/* ================= 狀態 ================= */
+const st={selX:null,freeX:false,pts:PRESETS.base(),tab:1,sel:null,revealed:false,dom:null,ub0:150,ub1:3,x0:30,delMode:false};
+function niceDom(pts){
+  if(pts.length<2) return {x0:10,x1:40,y0:0,y1:450};
+  let xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
+  let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const px=Math.max((x1-x0)*0.15,1),py=Math.max((y1-y0)*0.2,1);
+  const step=v=>{const e=Math.pow(10,Math.floor(Math.log10(v)));return [1,2,5,10].map(k=>k*e).find(k=>v/k<=8);};
+  const sx=step((x1-x0+2*px)),sy=step((y1-y0+2*py));
+  x0=Math.floor((x0-px)/sx)*sx;x1=Math.ceil((x1+px)/sx)*sx;
+  y0=Math.floor((y0-py)/sy)*sy;y1=Math.ceil((y1+py)/sy)*sy;
+  if(y0<0&&Math.min(...ys)>=0)y0=0;
+  return {x0,x1,y0,y1,sx,sy};
+}
+st.dom={x0:10,x1:40,y0:0,y1:450,sx:5,sy:50};
+
+/* ================= 繪圖 ================= */
+const W=680,H=470,M={l:64,r:22,t:22,b:56};
+const svg=document.getElementById('chart'),layer=document.getElementById('layer');
+const X=v=>M.l+(v-st.dom.x0)/(st.dom.x1-st.dom.x0)*(W-M.l-M.r);
+const Y=v=>H-M.b-(v-st.dom.y0)/(st.dom.y1-st.dom.y0)*(H-M.t-M.b);
+const iX=px=>st.dom.x0+(px-M.l)/(W-M.l-M.r)*(st.dom.x1-st.dom.x0);
+const iY=py=>st.dom.y0+(H-M.b-py)/(H-M.t-M.b)*(st.dom.y1-st.dom.y0);
+const f1=v=>(Math.round(v*10)/10).toFixed(1), f2=v=>v.toFixed(2), f3=v=>v.toFixed(3);
+const fmt=(v,d=2)=>Number.isFinite(v)?v.toLocaleString('zh-TW',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const sgn=v=>v<0?' − ':' + ';
+const pfmt=p=>!Number.isFinite(p)?'—':(p<0.001?'< .001':p.toFixed(3).replace(/^0/,''));
+
+function lineClip(b0,b1){
+  // 回傳在繪圖框內的線段
+  const {x0,x1,y0,y1}=st.dom;const segs=[];
+  const cand=[[x0,b0+b1*x0],[x1,b0+b1*x1]];
+  if(Math.abs(b1)>1e-12){cand.push([(y0-b0)/b1,y0],[(y1-b0)/b1,y1]);}
+  const ins=cand.filter(([x,y])=>x>=x0-1e-9&&x<=x1+1e-9&&y>=y0-1e-9&&y<=y1+1e-9).sort((a,b)=>a[0]-b[0]);
+  if(ins.length<2)return null;return [ins[0],ins[ins.length-1]];
+}
+function drawLine(b0,b1,color,w,extra=''){
+  const s=lineClip(b0,b1);if(!s)return '';
+  return `<line x1="${X(s[0][0])}" y1="${Y(s[0][1])}" x2="${X(s[1][0])}" y2="${Y(s[1][1])}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" ${extra}/>`;
+}
+
+function render(){
+  const S=stats(st.pts),d=st.dom,t=st.tab;let g='';
+  if(t===5&&S.ok)syncXSel();
+  // 網格與座標軸
+  for(let v=Math.ceil(d.y0/d.sy)*d.sy;v<=d.y1+1e-9;v+=d.sy){g+=`<line x1="${M.l}" x2="${W-M.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ECE9F7"/><text x="${M.l-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#7C819C">${+v.toFixed(6)}</text>`;}
+  for(let v=Math.ceil(d.x0/d.sx)*d.sx;v<=d.x1+1e-9;v+=d.sx){g+=`<line y1="${M.t}" y2="${H-M.b}" x1="${X(v)}" x2="${X(v)}" stroke="#F4F2FA"/><text x="${X(v)}" y="${H-M.b+18}" text-anchor="middle" font-size="12" fill="#7C819C">${+v.toFixed(6)}</text>`;}
+  g+=`<line x1="${M.l}" x2="${W-M.r}" y1="${H-M.b}" y2="${H-M.b}" stroke="#A9A5C8"/><line x1="${M.l}" x2="${M.l}" y1="${M.t}" y2="${H-M.b}" stroke="#A9A5C8"/>`;
+  g+=`<text x="${(M.l+W-M.r)/2}" y="${H-12}" text-anchor="middle" font-size="14" fill="#555B7A" font-weight="500">日均氣溫 x（°C）</text>`;
+  g+=`<text transform="translate(18 ${(M.t+H-M.b)/2}) rotate(-90)" text-anchor="middle" font-size="14" fill="#555B7A" font-weight="500">每日銷售杯數 y（杯）</text>`;
+
+  g+='<g clip-path="url(#plotClip)">';
+  const showMeans=(t===1&&document.getElementById('showMeans1').checked)||t===3;
+  // 第 3 頁：象限與長方形
+  if(t===3&&S.n>0){
+    const cx=X(S.xbar),cy=Y(S.ybar);
+    g+=`<rect x="${M.l}" y="${M.t}" width="${cx-M.l}" height="${cy-M.t}" fill="#FDF0F9"/><rect x="${cx}" y="${cy}" width="${W-M.r-cx}" height="${H-M.b-cy}" fill="#FDF0F9"/>`;
+    g+=`<rect x="${cx}" y="${M.t}" width="${W-M.r-cx}" height="${cy-M.t}" fill="#F5F2FF"/><rect x="${M.l}" y="${cy}" width="${cx-M.l}" height="${H-M.b-cy}" fill="#F5F2FF"/>`;
+    if(document.getElementById('showRects').checked){
+      for(const p of st.pts){const pr=(p.x-S.xbar)*(p.y-S.ybar);const c=pr>=0?'#6C4BEF':'#D61FA3';
+        const x=Math.min(cx,X(p.x)),y=Math.min(cy,Y(p.y));
+        g+=`<rect x="${x}" y="${y}" width="${Math.abs(X(p.x)-cx)}" height="${Math.abs(Y(p.y)-cy)}" fill="${c}" fill-opacity=".13" stroke="${c}" stroke-opacity=".55" stroke-width="1"/>`;}
+    }
+    g+=`<text x="${W-M.r-8}" y="${M.t+18}" text-anchor="end" font-size="13" fill="#4B32B8" font-weight="700">（+）×（+）＝ 正</text>`;
+    g+=`<text x="${M.l+8}" y="${H-M.b-10}" font-size="13" fill="#4B32B8" font-weight="700">（−）×（−）＝ 正</text>`;
+    g+=`<text x="${M.l+8}" y="${M.t+18}" font-size="13" fill="#A3127B" font-weight="700">（−）×（+）＝ 負</text>`;
+    g+=`<text x="${W-M.r-8}" y="${H-M.b-10}" text-anchor="end" font-size="13" fill="#A3127B" font-weight="700">（+）×（−）＝ 負</text>`;
+  }
+  if(showMeans&&S.n>0){
+    g+=`<line x1="${X(S.xbar)}" x2="${X(S.xbar)}" y1="${M.t}" y2="${H-M.b}" stroke="#555B7A" stroke-dasharray="5 5" stroke-width="1.5"/>`;
+    g+=`<line y1="${Y(S.ybar)}" y2="${Y(S.ybar)}" x1="${M.l}" x2="${W-M.r}" stroke="#555B7A" stroke-dasharray="5 5" stroke-width="1.5"/>`;
+    g+=`<text x="${X(S.xbar)+6}" y="${H-M.b-6}" font-size="13" fill="#555B7A" font-weight="700">x̄ = ${f1(S.xbar)}</text>`;
+    g+=`<text x="${W-M.r-6}" y="${Y(S.ybar)-6}" text-anchor="end" font-size="13" fill="#555B7A" font-weight="700">ȳ = ${f1(S.ybar)}</text>`;
+  }
+  // 第 5 頁 ȳ 線
+  if(t===5&&S.n>0){
+    g+=`<line y1="${Y(S.ybar)}" y2="${Y(S.ybar)}" x1="${M.l}" x2="${W-M.r}" stroke="#555B7A" stroke-dasharray="5 5" stroke-width="1.5"/><text x="${M.l+6}" y="${Y(S.ybar)-6}" font-size="13" fill="#555B7A" font-weight="700">ȳ = ${f1(S.ybar)}</text>`;
+  }
+  // 第 2 頁：使用者的線與殘差
+  if(t===2){
+    const b0=st.ub0,b1=st.ub1,sq=document.getElementById('showSq').checked;
+    for(const p of st.pts){const yh=b0+b1*p.x;
+      if(sq){const side=Math.abs(Y(p.y)-Y(yh));const x=X(p.x);const y=Math.min(Y(p.y),Y(yh));
+        g+=`<rect x="${x}" y="${y}" width="${side}" height="${side}" fill="#D61FA3" fill-opacity=".14" stroke="#D61FA3" stroke-opacity=".5"/>`;}
+      g+=`<line x1="${X(p.x)}" x2="${X(p.x)}" y1="${Y(p.y)}" y2="${Y(Math.max(d.y0,Math.min(d.y1,yh)))}" stroke="#D61FA3" stroke-width="2"/>`;
+    }
+    if(document.getElementById('showOLS2').checked&&S.ok) g+=drawLine(S.b0,S.b1,'#6C4BEF',3,'stroke-dasharray="8 6"');
+    g+=drawLine(b0,b1,'#D61FA3',3.5);
+  }
+  // 第 6 頁：斜率信賴區間扇形
+  if(t===6&&S.ok&&S.n>2){
+    const yA=(b,x)=>S.ybar+b*(x-S.xbar),xa=d.x0,xb=d.x1,cx=X(S.xbar),cy=Y(S.ybar);
+    const tri=(x)=>`${X(x)},${Y(yA(S.ciL,x))} ${X(x)},${Y(yA(S.ciU,x))} ${cx},${cy}`;
+    g+=`<polygon points="${tri(xa)}" fill="#6C4BEF" fill-opacity=".13"/><polygon points="${tri(xb)}" fill="#6C4BEF" fill-opacity=".13"/>`;
+    g+=drawLine(S.ybar-S.ciL*S.xbar,S.ciL,'#6C4BEF',1.5,'stroke-dasharray="6 5" stroke-opacity=".8"');
+    g+=drawLine(S.ybar-S.ciU*S.xbar,S.ciU,'#6C4BEF',1.5,'stroke-dasharray="6 5" stroke-opacity=".8"');
+    g+=`<circle cx="${cx}" cy="${cy}" r="6" fill="#555B7A"/><text x="${cx+10}" y="${cy+22}" font-size="14" font-weight="700" fill="#555B7A">(x̄, ȳ)</text>`;
+    g+=`<text x="${M.l+12}" y="${M.t+22}" font-size="16" font-weight="700" fill="#4B32B8">95% 信賴區間：斜率 ${fmt(S.ciL,2)} ～ ${fmt(S.ciU,2)}</text>`;
+  }
+  // 迴歸線
+  const showReg=S.ok&&((t===1&&st.revealed)||t===3||t===4||t===5||t===6);
+  if(showReg){
+    if(t===4){for(const p of st.pts){const yh=S.b0+S.b1*p.x;g+=`<line x1="${X(p.x)}" x2="${X(p.x)}" y1="${Y(p.y)}" y2="${Y(yh)}" stroke="#D61FA3" stroke-width="1.8"/>`;}}
+    g+=drawLine(S.b0,S.b1,'#6C4BEF',3.5);
+  }
+  // 第 1 頁：預測
+  if(t===1&&st.revealed&&S.ok){
+    const yh=S.b0+S.b1*st.x0;
+    if(st.x0>=d.x0&&st.x0<=d.x1&&yh>=d.y0&&yh<=d.y1){
+      g+=`<line x1="${X(st.x0)}" x2="${X(st.x0)}" y1="${H-M.b}" y2="${Y(yh)}" stroke="#6C4BEF" stroke-dasharray="3 4"/><line x1="${M.l}" x2="${X(st.x0)}" y1="${Y(yh)}" y2="${Y(yh)}" stroke="#6C4BEF" stroke-dasharray="3 4"/>`;
+      g+=`<circle cx="${X(st.x0)}" cy="${Y(yh)}" r="7" fill="#fff" stroke="#6C4BEF" stroke-width="3"/>`;
+      g+=`<text x="${X(st.x0)+10}" y="${Y(yh)+20}" font-size="13" fill="#4B32B8" font-weight="700">ŷ = ${f1(yh)}</text>`;
+    }
+  }
+  // 第 5 頁：分解
+  let lab5='';
+  if(t===5&&S.ok){
+    const all=document.getElementById('showAllDecomp').checked;
+    const seg=(p,w,o)=>{const yh=S.b0+S.b1*p.x,x=X(p.x);
+      return `<line x1="${x-o}" x2="${x-o}" y1="${Y(S.ybar)}" y2="${Y(p.y)}" stroke="#555B7A" stroke-width="${w}" stroke-linecap="round"/>`+
+      `<line x1="${x+o}" x2="${x+o}" y1="${Y(S.ybar)}" y2="${Y(yh)}" stroke="#6C4BEF" stroke-width="${w}" stroke-linecap="round"/>`+
+      `<line x1="${x+o}" x2="${x+o}" y1="${Y(yh)}" y2="${Y(p.y)}" stroke="#D61FA3" stroke-width="${w}" stroke-linecap="round"/>`;};
+    if(all) for(const p of st.pts) g+=seg(p,2.5,4);
+    if(st.selX!==null){
+      const sx=st.selX,xs=X(sx),yh=S.b0+S.b1*sx,M5=matchPts();
+      g+=`<rect x="${xs-16}" y="${M.t}" width="32" height="${H-M.t-M.b}" fill="#F9E900" fill-opacity=".16"/>`;
+      g+=`<line x1="${xs}" x2="${xs}" y1="${M.t}" y2="${H-M.b}" stroke="#555B7A" stroke-dasharray="2 5" stroke-width="1.2"/>`;
+      if(!all) for(const p of M5) g+=seg(p,4.5,7);
+      const oy=M5.length?7:0;
+      if(!M5.length) g+=`<line x1="${xs}" x2="${xs}" y1="${Y(S.ybar)}" y2="${Y(yh)}" stroke="#6C4BEF" stroke-width="4.5" stroke-linecap="round"/>`;
+      g+=`<circle cx="${xs}" cy="${Y(S.ybar)}" r="5" fill="#555B7A"/>`;
+      g+=`<circle cx="${xs+oy}" cy="${Y(yh)}" r="7" fill="#fff" stroke="#6C4BEF" stroke-width="3"/>`;
+      // 標籤（右側為主，靠右邊界時翻到左側）
+      const flip=xs>W-M.r-210, side=flip?-1:1, anc=flip?'end':'start', ox=xs+side*22;
+      const L=[];
+      L.push({y:Y(yh),t:`預測 ŷ = ${fmt(yh,1)}`,c:'#4B32B8'});
+      for(const p of M5){const r=p.y-yh;
+        L.push({y:Y(p.y),t:`實際 y = ${fmt(p.y,0)}`,c:'#0A1045'});
+        if(Math.abs(Y(p.y)-Y(yh))>4) L.push({y:(Y(p.y)+Y(yh))/2,t:`殘差 ${r>=0?'+':'−'}${fmt(Math.abs(r),1)}`,c:'#A3127B',sm:1});}
+      const ex=yh-S.ybar; if(Math.abs(Y(yh)-Y(S.ybar))>4) L.push({y:(Y(yh)+Y(S.ybar))/2,t:`迴歸解釋 ${ex>=0?'+':'−'}${fmt(Math.abs(ex),1)}`,c:'#4B32B8',sm:1});
+      L.sort((a,b)=>a.y-b.y);
+      for(let k=1;k<L.length;k++) if(L[k].y-L[k-1].y<24) L[k].y=L[k-1].y+24;
+      const over=L.length?Math.max(0,L[L.length-1].y-(H-M.b-6)):0; L.forEach(l=>l.y-=over);
+      for(const l of L) lab5+=`<text x="${ox}" y="${l.y+6}" text-anchor="${anc}" font-size="${l.sm?15:17}" font-weight="700" fill="${l.c}">${l.t}</text>`;
+      // 總離差標在另一側
+      if(M5.length===1){const p=M5[0],d0=p.y-S.ybar;
+        lab5+=`<text x="${xs-side*22}" y="${(Y(p.y)+Y(S.ybar))/2+6}" text-anchor="${flip?'start':'end'}" font-size="15" font-weight="700" fill="#555B7A">總離差 ${d0>=0?'+':'−'}${fmt(Math.abs(d0),1)}</text>`;}
+      // x 軸上的黃色標籤
+      lab5+=`<rect x="${xs-40}" y="${H-M.b+4}" width="80" height="24" rx="12" fill="#F9E900"/><text x="${xs}" y="${H-M.b+21}" text-anchor="middle" font-size="14" font-weight="900" fill="#0A1045" style="stroke:none">x = ${+sx.toFixed(1)}</text>`;
+    }
+  }
+  g+='</g>';
+  // 資料點
+  for(const p of st.pts){
+    let fill='#0A1045';
+    if(t===3&&S.n>0){fill=(p.x-S.xbar)*(p.y-S.ybar)>=0?'#6C4BEF':'#D61FA3';}
+    const sel=(t===5&&st.selX!==null&&Math.abs(p.x-st.selX)<1e-9);
+    g+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${sel?9.5:7.5}" fill="${fill}" stroke="#fff" stroke-width="2"/>`;
+    if(sel)g+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="13" fill="none" stroke="#0A1045" stroke-width="2"/>`;
+  }
+  g+=lab5;
+  if(S.n===0){g+=`<text x="${(M.l+W-M.r)/2}" y="${(M.t+H-M.b)/2}" text-anchor="middle" font-size="16" fill="#7C819C">點一下圖面，加入第一個資料點</text>`;}
+  else if(!S.ok){g+=`<text x="${(M.l+W-M.r)/2}" y="${M.t+30}" text-anchor="middle" font-size="15" fill="#7C819C">至少需要兩個 x 值不同的點，才畫得出迴歸線</text>`;}
+  layer.innerHTML=g;
+  updatePanels(S);
+}
+
+/* ================= 側欄更新 ================= */
+const $=id=>document.getElementById(id);
+function eqStr(b0,b1){return `ŷ = ${fmt(b0,1)}${sgn(b1)}${fmt(Math.abs(b1),2)}x`;}
+function updatePanels(S){
+  // 統計列
+  const showLine=S.ok&&(st.tab!==1||st.revealed)&&st.tab!==2;
+  $('statbar').innerHTML=`<span><span class="lbl">樣本數 n</span><span class="big">${S.n}</span></span>`+
+    (showLine?`<span class="lineeq">${eqStr(S.b0,S.b1)}</span><span><span class="lbl">相關係數 r</span><span class="big">${fmt(S.r,3)}</span></span><span><span class="lbl">判定係數 R²</span><span class="big">${fmt(S.R2,3)}</span></span>`
+      : st.tab===2? `<span class="lineeq" style="color:#A3127B">${eqStr(st.ub0,st.ub1)}</span><span><span class="lbl">你的 SSE</span><span class="big">${fmt(userSSE(),0)}</span></span>`
+      : `<span class="lbl">${S.ok?'迴歸線尚未顯示：先猜一猜斜率':'需要至少兩個點'}</span>`);
+
+  // 1
+  if(S.ok){
+    $('eq1').textContent=eqStr(S.b0,S.b1);
+    $('m1b1').textContent=fmt(S.b1,2)+' 杯／°C';
+    $('m1b0').textContent=fmt(S.b0,1)+' 杯';
+    $('b1mean').innerHTML=S.b1>=0?`<strong>斜率的意思</strong>：氣溫每升高 1°C，預期平均銷售量增加約 <span class="num c-blue">${fmt(S.b1,1)}</span> 杯。`:`<strong>斜率的意思</strong>：氣溫每升高 1°C，預期平均銷售量減少約 <span class="num c-blue">${fmt(-S.b1,1)}</span> 杯。`;
+    const yh=S.b0+S.b1*st.x0;
+    $('x0out').textContent=st.x0+'°C';
+    $('predTxt').innerHTML=`氣溫 ${st.x0}°C 時，預測銷售：ŷ = ${fmt(S.b0,1)}${sgn(S.b1)}${fmt(Math.abs(S.b1),2)} × ${st.x0} = <span class="num c-blue">${fmt(yh,1)}</span> 杯（平均而言）`;
+    const xs=st.pts.map(p=>p.x),mn=Math.min(...xs),mx=Math.max(...xs);
+    $('extrapWarn').textContent=(st.x0<mn||st.x0>mx)?`注意：${st.x0}°C 超出資料範圍（${mn}～${mx}°C），這是「外推」，預測可能不可靠。`:'';
+  }
+  rebuildDataTable();
+
+  // 2
+  $('ub0o').textContent=st.ub0;$('ub1o').textContent=st.ub1.toFixed(1);
+  $('ueq').textContent=eqStr(st.ub0,st.ub1);
+  const us=userSSE();$('usse').textContent=fmt(us,0);
+  if(S.ok&&S.n>0){
+    const ratio=S.SSE>0?us/S.SSE:(us<1e-9?1:Infinity);
+    $('umeter').style.width=Math.min(100,Math.max(2,100*Math.log10(ratio)/2))+'%';
+    $('uratio').textContent=`最小可能的 SSE = ${fmt(S.SSE,0)}；你的 SSE 是它的 ${Number.isFinite(ratio)?fmt(ratio,2):'—'} 倍（條愈短愈好）`;
+    $('ufb').className='feedback'+(ratio<=1.05?' ok':'');
+    $('ufb').textContent=ratio<=1.0005?'完全命中最小平方法的線！':ratio<=1.05?'非常接近了！你的線和迴歸線只差不到 5%。':'挑戰：把 SSE 壓到最小值的 1.05 倍以內。';
+  }
+
+  // 3
+  if(S.ok){
+    $('b1steps').innerHTML=`S<sub>xy</sub> = ${fmt(S.Sxy,2)}，S<sub>xx</sub> = ${fmt(S.Sxx,2)}<br>b₁ = ${fmt(S.Sxy,2)} ÷ ${fmt(S.Sxx,2)} = <span class="c-blue">${fmt(S.b1,3)}</span>`;
+    $('b0steps').innerHTML=`x̄ = ${fmt(S.xbar,3)}，ȳ = ${fmt(S.ybar,3)}<br>b₀ = ${fmt(S.ybar,3)} − ${fmt(S.b1,3)} × ${fmt(S.xbar,3)} = <span class="c-blue">${fmt(S.b0,3)}</span>`;
+    const sx=Math.sqrt(S.Sxx/(S.n-1)),sy=Math.sqrt(S.Syy/(S.n-1));
+    $('b1r').textContent=`目前資料：r = ${fmt(S.r,3)}，s_y = ${fmt(sy,2)}，s_x = ${fmt(sx,2)}，r × s_y ÷ s_x = ${fmt(S.r*sy/sx,3)}，和 b₁ 相同。`;
+  } else {$('b1steps').textContent='需要至少兩個 x 值不同的點。';$('b0steps').textContent='';$('b1r').textContent='';}
+  let ct='<thead><tr><th>#</th><th>x</th><th>y</th><th>x − x̄</th><th>y − ȳ</th><th>(x − x̄)(y − ȳ)</th><th>(x − x̄)²</th></tr></thead><tbody>';
+  st.pts.forEach((p,i)=>{const dx=p.x-S.xbar,dy=p.y-S.ybar,pr=dx*dy;ct+=`<tr><td>${i+1}</td><td>${p.x}</td><td>${p.y}</td><td>${f2(dx)}</td><td>${f2(dy)}</td><td class="${pr>=0?'pos':'neg'}">${f2(pr)}</td><td>${f2(dx*dx)}</td></tr>`;});
+  ct+=`</tbody>`;
+  if(S.n>0)ct+=`<tfoot><tr><td>合計</td><td>${fmt(S.xbar*S.n,1)}</td><td>${fmt(S.ybar*S.n,1)}</td><td>0</td><td>0</td><td>${fmt(S.Sxy,2)}</td><td>${fmt(S.Sxx,2)}</td></tr></tfoot>`;
+  $('calcTable').innerHTML=ct;
+
+  // 4
+  drawResid(S);
+  $('dwVal').textContent=Number.isFinite(S.DW)?`DW = ${fmt(S.DW,2)}`:'（資料不足）';
+
+  // 5
+  if(S.ok){
+    if(st.tab===5)syncXSel();
+    if(st.selX!==null){const sx=st.selX,yh=S.b0+S.b1*sx,M5=matchPts();
+      let h=`氣溫 x = ${+sx.toFixed(1)}°C<br>預測 ŷ = ${fmt(S.b0,1)}${sgn(S.b1)}${fmt(Math.abs(S.b1),2)} × ${+sx.toFixed(1)} = <span class="c-blue">${fmt(yh,1)}</span> 杯`;
+      if(!M5.length) h+=`<br><span style="font-weight:400">這個 x 沒有實際觀察值，只能算出預測值 ŷ，因此沒有殘差。迴歸解釋的部分 ŷ − ȳ = <span class="c-blue">${fmt(yh-S.ybar,1)}</span>。</span>`;
+      for(const p of M5) h+=`<br>實際 y = ${fmt(p.y,0)} 杯：<span class="c-grey">總離差 ${fmt(p.y-S.ybar,1)}</span> = <span class="c-blue">迴歸解釋 ${fmt(yh-S.ybar,1)}</span> + <span class="c-coral">殘差 ${fmt(p.y-yh,1)}</span>`;
+      $('selInfo').innerHTML=h;}
+    else $('selInfo').textContent='先在圖上點一個點。';
+    const tot=S.SST||1;
+    $('stSSR').style.flexGrow=S.SSR/tot;$('stSSE').style.flexGrow=S.SSE/tot;
+    $('stSSR').textContent=S.SSR/tot>0.12?'SSR '+fmt(100*S.SSR/tot,0)+'%':'';
+    $('stSSE').textContent=S.SSE/tot>0.12?'SSE '+fmt(100*S.SSE/tot,0)+'%':'';
+    $('ssLine').innerHTML=`SST <span class="c-grey">${fmt(S.SST,1)}</span> = SSR <span class="c-blue">${fmt(S.SSR,1)}</span> + SSE <span class="c-coral">${fmt(S.SSE,1)}</span>`;
+    $('r2b').textContent=fmt(S.R2,3);$('r2pct').textContent=fmt(100*S.R2,1)+'%';
+    const ok3=S.n>2;
+    $('anovaTable').innerHTML=`<thead><tr><th>變異來源</th><th>SS</th><th>自由度</th><th>MS</th><th>F</th><th>p 值</th></tr></thead><tbody>
+      <tr class="reg"><td>迴歸</td><td>${fmt(S.SSR,1)}</td><td>1</td><td>${ok3?fmt(S.MSR,1):'—'}</td><td>${ok3?fmt(S.F,2):'—'}</td><td>${ok3?pfmt(S.p):'—'}</td></tr>
+      <tr class="err"><td>殘差</td><td>${fmt(S.SSE,1)}</td><td>${S.n-2}</td><td>${ok3?fmt(S.MSE,1):'—'}</td><td></td><td></td></tr>
+      <tr class="tot"><td>總和</td><td>${fmt(S.SST,1)}</td><td>${S.n-1}</td><td></td><td></td><td></td></tr></tbody>`;
+    $('fInterp').innerHTML=!ok3?'資料點太少（n ≤ 2），殘差自由度為 0，無法檢定。':
+      (S.p<0.05?`F(1, ${S.n-2}) = ${fmt(S.F,2)}，p ${S.p<0.001?'< .001':'= '+pfmt(S.p)} < .05：拒絕 H₀。氣溫對銷售杯數具有顯著的線性解釋力。`
+              :`F(1, ${S.n-2}) = ${fmt(S.F,2)}，p = ${pfmt(S.p)} ≥ .05：無法拒絕 H₀。目前資料不足以說明氣溫對銷售杯數有線性解釋力。`)+
+      '<br><span style="font-weight:400;color:var(--ink2)">提醒：顯著只代表「有線性關聯」，不代表因果關係，也不代表模型的假設都成立。</span>';
+    drawTCI(S);
+  } else {
+    $('selInfo').textContent='需要至少兩個 x 值不同的點。';$('anovaTable').innerHTML='';$('fInterp').textContent='';drawTCI(S);$('ssLine').textContent='';
+  }
+}
+function defaultSelX(){const S=stats(st.pts);if(!S.ok)return st.pts.length?st.pts[0].x:null;let best=st.pts[0],bd=-1;st.pts.forEach((p,i)=>{const sc=Math.min(Math.abs(S.b0+S.b1*p.x-S.ybar),Math.abs(S.res[i]));if(sc>bd){bd=sc;best=p;}});return best.x;}
+function uniqXs(){return [...new Set(st.pts.map(p=>p.x))].sort((a,b)=>a-b);}
+function matchPts(){return st.selX===null?[]:st.pts.filter(p=>Math.abs(p.x-st.selX)<1e-9);}
+function syncXSel(){
+  const r=$('xSel'),xs=uniqXs();
+  if(st.freeX){r.min=st.dom.x0;r.max=st.dom.x1;r.step=0.5;if(st.selX!==null)r.value=st.selX;}
+  else{ if(!xs.length){st.selX=null;return;}
+    if(st.selX===null){st.selX=defaultSelX();}
+    if(!xs.some(v=>Math.abs(v-st.selX)<1e-9)){st.selX=xs.reduce((a,b)=>Math.abs(b-(st.selX??b))<Math.abs(a-(st.selX??a))?b:a);}
+    r.min=0;r.max=xs.length-1;r.step=1;r.value=xs.findIndex(v=>Math.abs(v-st.selX)<1e-9);}
+  $('xSelOut').textContent=st.selX===null?'—':`x = ${+st.selX.toFixed(1)}°C`;
+}
+function tpdf(x,v){return Math.exp(lgamma((v+1)/2)-lgamma(v/2)-0.5*Math.log(v*Math.PI)-(v+1)/2*Math.log(1+x*x/v));}
+function drawTCI(S){
+  const tp=$('tPlot'),cp=$('ciPlot');
+  if(!S.ok||S.n<3){tp.innerHTML='<text x="210" y="105" text-anchor="middle" fill="#7C819C" font-size="16">需要至少 3 個點</text>';cp.innerHTML='';['seSteps','tTxt','ciTxt','t2F'].forEach(k=>$(k).textContent='');return;}
+  const v=S.n-2,tc=S.tc,tt=S.t,pv=tPval2(Math.abs(tt),v);
+  $('seSteps').innerHTML=`s<sub>e</sub> = √${fmt(S.MSE,1)} = ${fmt(S.se,2)} 杯，S<sub>xx</sub> = ${fmt(S.Sxx,2)}<br>SE(b₁) = ${fmt(S.se,2)} ÷ √${fmt(S.Sxx,2)} = <span class="c-blue">${fmt(S.seb1,3)}</span>`;
+  // t 分配
+  const w=420,h=210,m={l:14,r:14,t:30,b:40},L=5,px=x=>m.l+(x+L)/(2*L)*(w-m.l-m.r),pk=tpdf(0,v),py=y=>h-m.b-y/pk*(h-m.t-m.b)*0.92;
+  let path='',rl='',rr='';for(let i=0;i<=200;i++){const x=-L+2*L*i/200;path+=(i?'L':'M')+px(x).toFixed(1)+' '+py(tpdf(x,v)).toFixed(1);}
+  const area=(a,b)=>{let d=`M${px(a)} ${py(0)}`;for(let i=0;i<=60;i++){const x=a+(b-a)*i/60;d+=`L${px(x).toFixed(1)} ${py(tpdf(x,v)).toFixed(1)}`;}return d+`L${px(b)} ${py(0)}Z`;};
+  let g=`<path d="${area(-L,-Math.min(tc,L))}" fill="#D61FA3" fill-opacity=".35"/><path d="${area(Math.min(tc,L),L)}" fill="#D61FA3" fill-opacity=".35"/>`;
+  g+=`<path d="${path}" fill="none" stroke="#555B7A" stroke-width="2.5"/><line x1="${m.l}" x2="${w-m.r}" y1="${py(0)}" y2="${py(0)}" stroke="#A9A5C8"/>`;
+  [-4,-2,0,2,4].forEach(k=>g+=`<text x="${px(k)}" y="${h-m.b+20}" text-anchor="middle" font-size="15" fill="#7C819C">${k}</text>`);
+  g+=`<text x="${px(-tc)}" y="${h-m.b+36}" text-anchor="middle" font-size="14" font-weight="700" fill="#A3127B">−${fmt(tc,2)}</text><text x="${px(tc)}" y="${h-m.b+36}" text-anchor="middle" font-size="14" font-weight="700" fill="#A3127B">${fmt(tc,2)}</text>`;
+  g+=`<text x="${m.l}" y="16" font-size="14" fill="#555B7A">t 分配（df = ${v}）；桃紅色為拒絕區（兩尾各 2.5%）</text>`;
+  if(Math.abs(tt)<=L-0.1){g+=`<line x1="${px(tt)}" x2="${px(tt)}" y1="${m.t}" y2="${py(0)}" stroke="#6C4BEF" stroke-width="3.5"/><text x="${px(tt)+(tt>0?-6:6)}" y="${m.t+12}" text-anchor="${tt>0?'end':'start'}" font-size="16" font-weight="900" fill="#4B32B8">t = ${fmt(tt,2)}</text>`;}
+  else{const sx=tt>0?w-m.r-4:m.l+4;g+=`<text x="${sx}" y="${m.t+14}" text-anchor="${tt>0?'end':'start'}" font-size="16" font-weight="900" fill="#4B32B8">${tt>0?'':'← '}t = ${fmt(tt,2)}${tt>0?' →':''}</text><line x1="${tt>0?w-m.r-2:m.l+2}" x2="${tt>0?w-m.r-2:m.l+2}" y1="${m.t+22}" y2="${py(0)}" stroke="#6C4BEF" stroke-width="3.5"/>`;}
+  tp.innerHTML=g;
+  const sig=pv<0.05;
+  $('tTxt').innerHTML=`t = ${fmt(S.b1,3)} ÷ ${fmt(S.seb1,3)} = <span class="c-blue">${fmt(tt,2)}</span>，df = ${v}，雙尾 p ${pv<0.001?'< .001':'= '+pfmt(pv)}<br>`+
+    (sig?`|t| > ${fmt(tc,2)}，落在拒絕區：拒絕 H₀，斜率顯著不等於 0。`:`|t| ≤ ${fmt(tc,2)}，沒有落在拒絕區：無法拒絕 H₀。`);
+  // 信賴區間數線
+  const lo=Math.min(S.ciL,0),hi=Math.max(S.ciU,0),pad=(hi-lo)*0.15||1,a=lo-pad,b=hi+pad,qx=x=>20+(x-a)/(b-a)*380;
+  let c=`<line x1="20" x2="400" y1="62" y2="62" stroke="#A9A5C8" stroke-width="2"/>`;
+  c+=`<line x1="${qx(0)}" x2="${qx(0)}" y1="38" y2="86" stroke="#D61FA3" stroke-width="3"/><text x="${qx(0)}" y="104" text-anchor="middle" font-size="15" font-weight="700" fill="#A3127B">0</text>`;
+  c+=`<line x1="${qx(S.ciL)}" x2="${qx(S.ciU)}" y1="62" y2="62" stroke="#6C4BEF" stroke-width="10" stroke-linecap="round"/><circle cx="${qx(S.b1)}" cy="62" r="8" fill="#fff" stroke="#4B32B8" stroke-width="3"/>`;
+  c+=`<text x="${qx(S.ciL)}" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#4B32B8">${fmt(S.ciL,2)}</text><text x="${qx(S.ciU)}" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#4B32B8">${fmt(S.ciU,2)}</text><text x="${qx(S.b1)}" y="98" text-anchor="middle" font-size="14" fill="#555B7A">b₁ = ${fmt(S.b1,2)}</text>`;
+  cp.innerHTML=c;
+  const inc0=S.ciL<=0&&S.ciU>=0;
+  $('ciTxt').innerHTML=`${fmt(S.b1,3)} ± ${fmt(tc,3)} × ${fmt(S.seb1,3)} = [<span class="c-blue">${fmt(S.ciL,2)}</span>, <span class="c-blue">${fmt(S.ciU,2)}</span>]<br>`+
+    (inc0?'區間包含 0：β₁ 可能是 0，無法拒絕 H₀。':`區間不包含 0。解讀：氣溫每升高 1°C，平均銷售量約增加 ${fmt(S.ciL,1)}～${fmt(S.ciU,1)} 杯（95% 信心）。`);
+  $('t2F').textContent=`t² = ${fmt(tt*tt,2)}，F = ${fmt(S.F,2)}。`;
+}
+function userSSE(){return st.pts.reduce((s,p)=>s+(p.y-st.ub0-st.ub1*p.x)**2,0);}
+
+function drawResid(S){
+  const rp=$('residPlot'),rh=$('residHist');
+  if(!S.ok||S.n<3){rp.innerHTML='<text x="210" y="100" text-anchor="middle" fill="#7C819C" font-size="14">需要至少 3 個點</text>';rh.innerHTML='';return;}
+  const yh=st.pts.map(p=>S.b0+S.b1*p.x),res=S.res;
+  const w=420,h=240,m={l:62,r:12,t:14,b:42};
+  const mx=Math.max(...res.map(Math.abs))*1.15||1;
+  const ymin=Math.min(...yh),ymax=Math.max(...yh),pad=(ymax-ymin)*0.08||1;
+  const px=v=>m.l+(v-ymin+pad)/(ymax-ymin+2*pad)*(w-m.l-m.r),py=v=>m.t+(mx-v)/(2*mx)*(h-m.t-m.b);
+  let g=`<line x1="${m.l}" x2="${w-m.r}" y1="${py(0)}" y2="${py(0)}" stroke="#6C4BEF" stroke-width="2"/>`;
+  g+=`<line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${h-m.b}" stroke="#A9A5C8"/>`;
+  g+=`<text x="${m.l-6}" y="${py(0)+4}" text-anchor="end" font-size="17" fill="#7C819C">0</text><text x="${m.l-6}" y="${m.t+14}" text-anchor="end" font-size="17" fill="#7C819C">+${Math.round(mx)}</text><text x="${m.l-6}" y="${h-m.b}" text-anchor="end" font-size="17" fill="#7C819C">−${Math.round(mx)}</text>`;
+  g+=`<text x="${(m.l+w-m.r)/2}" y="${h-8}" text-anchor="middle" font-size="18" fill="#555B7A">預測值 ŷ</text><text transform="translate(20 ${(m.t+h-m.b)/2}) rotate(-90)" text-anchor="middle" font-size="18" fill="#555B7A">殘差 e</text>`;
+  res.forEach((e,i)=>{g+=`<circle cx="${px(yh[i])}" cy="${py(e)}" r="8" fill="#D61FA3" stroke="#fff" stroke-width="1.5"/>`;});
+  rp.innerHTML=g;
+  // 直方圖
+  const H2=240,mm={l:16,r:12,t:10,b:40},k=Math.max(5,Math.min(9,Math.round(Math.sqrt(S.n))+2));
+  const lo=-mx,bw=2*mx/k,cnt=Array(k).fill(0);res.forEach(e=>{cnt[Math.min(k-1,Math.max(0,Math.floor((e-lo)/bw)))]++;});
+  const cm=Math.max(...cnt),bwpx=(w-mm.l-mm.r)/k;let gh='';
+  cnt.forEach((c,i)=>{const hh=c/cm*(H2-mm.t-mm.b);if(c>0)gh+=`<rect x="${mm.l+i*bwpx+1}" y="${H2-mm.b-hh}" width="${bwpx-2}" height="${hh}" rx="3" fill="#D61FA3" fill-opacity=".85"><title>${c} 個</title></rect>`;});
+  gh+=`<line x1="${mm.l}" x2="${w-mm.r}" y1="${H2-mm.b}" y2="${H2-mm.b}" stroke="#A9A5C8"/><line x1="${(mm.l+w-mm.r)/2}" x2="${(mm.l+w-mm.r)/2}" y1="${mm.t}" y2="${H2-mm.b}" stroke="#6C4BEF" stroke-dasharray="4 4"/>`;
+  gh+=`<text x="${(mm.l+w-mm.r)/2}" y="${H2-8}" text-anchor="middle" font-size="18" fill="#555B7A">殘差（虛線 = 0）</text>`;
+  rh.innerHTML=gh;
+}
+
+/* ================= 資料表 ================= */
+function rebuildDataTable(){
+  const tb=$('dataTable');if(tb.contains(document.activeElement))return;
+  let h='<thead><tr><th>#</th><th>氣溫 x</th><th>杯數 y</th><th></th></tr></thead><tbody>';
+  st.pts.forEach((p,i)=>{h+=`<tr><td>${i+1}</td><td><input type="number" step="any" data-id="${p.id}" data-k="x" value="${p.x}" aria-label="第${i+1}筆氣溫"></td><td><input type="number" step="any" data-id="${p.id}" data-k="y" value="${p.y}" aria-label="第${i+1}筆杯數"></td><td><button data-del="${p.id}" aria-label="刪除第${i+1}筆">✕</button></td></tr>`;});
+  tb.innerHTML=h+'</tbody>';
+}
+$('dataTable').addEventListener('change',e=>{const el=e.target;if(!el.dataset.id)return;const v=parseFloat(el.value);if(!Number.isFinite(v))return;
+  const p=st.pts.find(q=>q.id==el.dataset.id);if(p){p[el.dataset.k]=v;el.blur();refit();}});
+$('dataTable').addEventListener('click',e=>{const id=e.target.dataset.del;if(id){st.pts=st.pts.filter(p=>p.id!=id);render();}});
+$('addRow').onclick=()=>{const S=stats(st.pts);const x=S.n?Math.round(S.xbar):25,y=S.ok?Math.round(S.b0+S.b1*x):250;st.pts.push({x,y,id:++uid});refit();};
+$('pasteBtn').onclick=()=>{
+  const rows=$('pasteArea').value.trim().split(/\r?\n/).map(r=>r.trim().split(/[\s,;，]+/).map(Number)).filter(r=>r.length>=2&&Number.isFinite(r[0])&&Number.isFinite(r[1]));
+  if(rows.length<2){$('pasteMsg').textContent='至少需要兩列有效的數字。';return;}
+  st.pts=mk(rows.map(r=>[r[0],r[1]]));$('pasteMsg').textContent=`已載入 ${rows.length} 筆。`;st.sel=null;refit();
+};
+function refit(){st.dom=niceDom(st.pts);const x0=$('x0');x0.min=st.dom.x0;x0.max=st.dom.x1;x0.step=(st.dom.x1-st.dom.x0)/60;if(st.x0<st.dom.x0||st.x0>st.dom.x1)st.x0=Math.round((st.dom.x0+st.dom.x1)/2);x0.value=st.x0;setUserRanges();render();}
+function resetUserLine(){const S=stats(st.pts);if(!S.n)return;st.ub1=0;st.ub0=Math.round(S.ybar);$('ub0').value=st.ub0;$('ub1').value=0;}
+function setUserRanges(){
+  const S=stats(st.pts);if(!S.ok)return;
+  const span=Math.max(Math.abs(S.b1)*3,(st.dom.y1-st.dom.y0)/(st.dom.x1-st.dom.x0)*2,1);
+  const b1=$('ub1');b1.min=(Math.min(-span/3,S.b1-span)).toFixed(1);b1.max=(Math.max(span,S.b1+span)).toFixed(1);b1.step=(span/100).toPrecision(1);
+  const b0=$('ub0'),bs=Math.abs(S.b0)+Math.abs(S.b1)*st.dom.x1+(st.dom.y1-st.dom.y0);
+  b0.min=Math.floor(S.b0-bs);b0.max=Math.ceil(S.b0+bs);b0.step=Math.max(0.1,+(bs/300).toPrecision(1));
+}
+
+/* ================= 圖面互動 ================= */
+function svgPt(ev){const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse());}
+function nearest(p,rad=14){let best=null,bd=rad;for(const q of st.pts){const d=Math.hypot(X(q.x)-p.x,Y(q.y)-p.y);if(d<bd){bd=d;best=q;}}return best;}
+const inPlot=p=>p.x>=M.l&&p.x<=W-M.r&&p.y>=M.t&&p.y<=H-M.b;
+const snap=(v,s)=>Math.round(v/s)*s;
+let drag=null,dragSel=false;
+svg.addEventListener('pointerdown',ev=>{
+  const p=svgPt(ev),hit=nearest(p);
+  if(st.delMode){if(hit){st.pts=st.pts.filter(q=>q!==hit);render();}return;}
+  if(hit){drag=hit;st.sel=hit.id;dragSel=(st.tab===5);if(st.tab===5)st.selX=hit.x;svg.setPointerCapture(ev.pointerId);render();return;}
+  if(!inPlot(p)||st.tab===7)return;
+  const np={x:+snap(iX(p.x),0.5).toFixed(1),y:Math.round(iY(p.y)),id:++uid};st.pts.push(np);st.sel=np.id;drag=np;if(st.tab===5){st.selX=np.x;dragSel=true;}svg.setPointerCapture(ev.pointerId);render();
+});
+svg.addEventListener('pointermove',ev=>{if(!drag)return;const p=svgPt(ev);
+  const cx=Math.max(M.l,Math.min(W-M.r,p.x)),cy=Math.max(M.t,Math.min(H-M.b,p.y));
+  drag.x=+snap(iX(cx),0.5).toFixed(1);drag.y=Math.round(iY(cy));if(dragSel)st.selX=drag.x;render();});
+const endDrag=()=>{drag=null;dragSel=false;};
+svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
+svg.addEventListener('dblclick',ev=>{const hit=nearest(svgPt(ev));if(hit){st.pts=st.pts.filter(q=>q!==hit);if(st.sel===hit.id)st.sel=null;render();}});
+$('delMode').onclick=e=>{st.delMode=!st.delMode;e.currentTarget.setAttribute('aria-pressed',st.delMode);svg.style.cursor=st.delMode?'not-allowed':'crosshair';};
+
+/* ================= 控制項 ================= */
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{st.pts=PRESETS[b.dataset.preset]();st.sel=null;st.selX=null;refit();resetUserLine();if(st.tab===5)setTab(5);else render();}));
+['showMeans1','showSq','showOLS2','showRects','showAllDecomp'].forEach(id=>$(id).addEventListener('change',render));
+$('xSel').addEventListener('input',e=>{const v=+e.target.value;if(st.freeX)st.selX=v;else{const xs=uniqXs();st.selX=xs[Math.round(v)];}render();});
+const stepX=d=>{if(st.freeX){st.selX=Math.min(st.dom.x1,Math.max(st.dom.x0,(st.selX??st.dom.x0)+d*0.5));}else{const xs=uniqXs();if(!xs.length)return;let k=xs.findIndex(v=>Math.abs(v-st.selX)<1e-9);k=Math.min(xs.length-1,Math.max(0,(k<0?0:k)+d));st.selX=xs[k];}render();};
+$('xPrev').onclick=()=>stepX(-1);$('xNext').onclick=()=>stepX(1);
+$('x0').addEventListener('input',e=>{st.x0=+(+e.target.value).toFixed(1);render();});
+$('ub0').addEventListener('input',e=>{st.ub0=+e.target.value;render();});
+$('ub1').addEventListener('input',e=>{st.ub1=+e.target.value;render();});
+$('snapOLS').onclick=()=>{const S=stats(st.pts);if(!S.ok)return;st.ub0=+S.b0.toFixed(2);st.ub1=+S.b1.toFixed(3);$('ub0').value=st.ub0;$('ub1').value=st.ub1;render();};
+$('revealBtn').onclick=()=>{
+  const S=stats(st.pts);if(!S.ok){$('guessFb').textContent='先在圖上放至少兩個點。';return;}
+  st.revealed=true;$('afterReveal').hidden=false;
+  const g=parseFloat($('guessIn').value);
+  if(Number.isFinite(g)){const diff=Math.abs(g-S.b1);
+    $('guessFb').className='feedback'+(diff<=Math.abs(S.b1)*0.2?' ok':'');
+    $('guessFb').textContent=`你猜 ${g} 杯，迴歸線算出 ${fmt(S.b1,1)} 杯。`+(diff<=Math.abs(S.b1)*0.2?' 直覺很準！':' 差了一些，下面看看線是怎麼找出來的。');}
+  else $('guessFb').textContent=`迴歸線算出：每高 1°C，平均多賣 ${fmt(S.b1,1)} 杯。`;
+  render();
+};
+
+/* ================= 分頁 ================= */
+const tabs=document.querySelectorAll('nav.tabs button');
+function setTab(n){
+  st.tab=n;tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==n));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.dataset.panel==n));
+  $('main').classList.toggle('full',n===7);
+  if(n===5&&st.selX===null&&st.pts.length){const S=stats(st.pts);if(S.ok){let best=st.pts[0],bd=-1;st.pts.forEach((p,i)=>{const sc=Math.min(Math.abs(S.b0+S.b1*p.x-S.ybar),Math.abs(S.res[i]));if(sc>bd){bd=sc;best=p;}});st.sel=best.id;st.selX=best.x;}}
+  render();window.scrollTo({top:0});document.querySelector('.side').scrollTop=0;
+}
+tabs.forEach(b=>b.addEventListener('click',()=>setTab(+b.dataset.tab)));
+document.querySelector('nav.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;let n=st.tab+(e.key==='ArrowRight'?1:-1);n=(n+6)%7+1;setTab(n);tabs[n-1].focus();});
+
+/* ================= 自我檢測 ================= */
+const QUIZ=[
+ {q:'迴歸結果 R² = 0.81，下列解讀何者正確？',o:['有 81% 的資料點剛好落在迴歸線上','銷售杯數的變異中，約 81% 可由氣溫的線性關係解釋','氣溫造成了 81% 的銷售量','氣溫和銷售杯數的相關係數是 0.81'],a:1,
+  e:'R² = SSR / SST，是「被迴歸線解釋掉的變異」占「總變異」的比例。它不是點落在線上的比例，也不代表因果。簡單迴歸中 r = ±√R²，所以這裡 r 約為 0.9，不是 0.81。'},
+ {q:'迴歸方程式為 ŷ = 40.2 + 9.1x（x：氣溫 °C，y：杯數）。9.1 的意思是？',o:['氣溫每升高 1°C，預期平均銷售量增加約 9.1 杯','每天至少會賣 9.1 杯','氣溫 9.1°C 時銷售量最高','氣溫每升高 9.1°C，銷售量增加 1 杯'],a:0,
+  e:'斜率 b₁ 是 x 每增加一個單位時，ŷ 的平均變化量。「平均」兩個字很重要：個別某一天仍會有殘差。'},
+ {q:'把最右邊（氣溫最高）的那個點往下拖到很低的位置，迴歸線會怎樣？',o:['完全不變，因為只有一個點','斜率變小，但線仍通過新的 (x̄, ȳ)','截距不變，只有斜率改變','線會平移，斜率不變'],a:1,
+  e:'離 x̄ 愈遠的點，對斜率的影響（槓桿）愈大。往下拖會讓 Sxy 變小，斜率下降；同時 ȳ 也變小，但迴歸線永遠通過平均數交點。'},
+ {q:'殘差圖呈現「左邊窄、右邊寬」的漏斗狀，主要違反哪一個假設？',o:['線性','獨立性','常態性','變異數同質性'],a:3,
+  e:'漏斗狀表示 x 愈大，誤差愈分散，違反變異數同質性。U 形才是違反線性；獨立性則要從資料蒐集方式判斷。'},
+ {q:'迴歸的變異數分析得到 F(1, 10) = 38.5，p < .001。下列何者正確？',o:['氣溫一定是造成銷量增加的原因','可拒絕 H₀：β₁ = 0，氣溫對杯數有顯著的線性解釋力','模型的四個假設都已經成立','R² 一定大於 0.9'],a:1,
+  e:'F 檢定只回答「迴歸線解釋的變異是否顯著大於雜訊」。它不證明因果，也不檢查假設；假設要另外用殘差圖判斷。F 顯著時 R² 不一定很高，樣本大時，R² 不高也可能顯著。'},
+ {q:'斜率 β₁ 的 95% 信賴區間為 [5.0, 10.2]。下列何者正確？',o:['區間不包含 0，所以在 α = .05 下拒絕 H₀：β₁ = 0','氣溫每升高 1°C，每一天都會多賣 5.0～10.2 杯','區間很寬，代表迴歸線一定畫錯了','要確認是否顯著，還需要另外算 R²'],a:0,
+  e:'信賴區間不含 0，和 t 檢定拒絕 H₀ 是同一件事。區間描述的是「平均」的變化量，不是每一天都保證；區間寬窄反映的是不確定性（樣本數、殘差大小），不是線畫錯。'}
+];
+let answered={};
+function buildQuiz(){
+  answered={};
+  $('quizBox').innerHTML=QUIZ.map((q,i)=>`<div class="q" data-q="${i}"><h3>${i+1}. ${q.q}</h3><div class="opts">${q.o.map((o,j)=>`<button data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><div class="exp"></div></div>`).join('');
+  $('score').textContent='';
+}
+$('quizBox').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const box=b.closest('.q'),i=+box.dataset.q;if(answered[i]!==undefined)return;
+  const j=+b.dataset.j,q=QUIZ[i];answered[i]=j===q.a;
+  box.querySelectorAll('button').forEach((x,k)=>{if(k===q.a)x.classList.add('right');else if(k===j)x.classList.add('wrong');});
+  const ex=box.querySelector('.exp');ex.classList.add('on');
+  ex.innerHTML=`<strong>${j===q.a?'答對了。':'這題很多人會選錯，正確答案是 '+String.fromCharCode(65+q.a)+'。'}</strong> ${q.e}`;
+  const k=Object.keys(answered).length;
+  if(k===QUIZ.length){const c=Object.values(answered).filter(Boolean).length;$('score').textContent=`完成！答對 ${c} / ${QUIZ.length} 題。`+(c<QUIZ.length?' 回到對應的分頁再操作一次，會更有感覺。':'');}
+});
+$('quizReset').onclick=buildQuiz;
+
+
+/* ================= 16:9 縮放與全螢幕 ================= */
+const app=document.getElementById('app');
+function fitStage(){
+  const on=window.innerWidth>=900&&window.innerWidth/window.innerHeight>=1.15;
+  document.body.classList.toggle('stage',on);document.documentElement.style.fontSize=on?'22px':'';
+  if(on){const k=Math.min(window.innerWidth/1920,window.innerHeight/1080);
+    app.style.transform=`scale(${k})`;app.style.left=((window.innerWidth-1920*k)/2)+'px';app.style.top=((window.innerHeight-1080*k)/2)+'px';}
+  else{app.style.transform='';app.style.left='';app.style.top='';}
+}
+window.addEventListener('resize',fitStage);fitStage();
+function toggleFS(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();}
+$('fsBtn').onclick=toggleFS;
+document.addEventListener('fullscreenchange',()=>{$('fsBtn').textContent=document.fullscreenElement?'離開全螢幕':'全螢幕';setTimeout(fitStage,50);});
+document.addEventListener('keydown',e=>{if((e.key==='f'||e.key==='F')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();toggleFS();}});
+
+/* ================= 啟動 ================= */
+buildQuiz();refit();
+resetUserLine();
+render();
+window.addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});});
+})();
+</script>
+</body>
+</html>
