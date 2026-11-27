@@ -248,6 +248,23 @@ body.stage .bn .lbl,body.stage .bn small{font-size:17px}
 body.stage .pinmsg{font-size:17px}
 #view3d .btn{padding:3px 12px}
 
+/* 第 6 頁 三步動畫 */
+.a6box{background:var(--wash);border:none}
+.a6steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.a6s{justify-content:center}
+.a6s.on{background:#F9E900;color:#0A1045;border-color:#E0D200;font-weight:900}
+.a6s.done{background:#fff;color:#4B32B8}
+.a6msg{margin:10px 0 6px;line-height:1.7}
+.a6bar{display:flex;height:38px;border-radius:8px;overflow:hidden;gap:0;background:#fff}
+.a6bar span{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.85rem;white-space:nowrap;overflow:hidden;min-width:0}
+.a6bar .sst{background:#555B7A}.a6bar .ssr{background:var(--blue)}.a6bar .sse{background:var(--coral)}
+.a6num{margin:6px 0 0;font-size:.92rem}
+#after6.hide{display:none}
+body.stage .a6msg{font-size:21px}
+body.stage .a6bar{height:44px}
+body.stage .a6bar span{font-size:18px}
+body.stage .a6num{font-size:19px}
+
 /* 第 8 頁 論文怎麼寫 */
 #apaWrap{padding:18px 26px;overflow-y:auto;width:100%}
 .apa-head{display:flex;flex-direction:column;margin-bottom:6px}
@@ -618,6 +635,21 @@ body.stage .refs p{font-size:16px}
     <!-- ---------- 6 ---------- -->
     <div class="panel" data-panel="6">
       <h2>迴歸的變異數分析：變異被拆成兩塊</h2>
+      <div class="box a6box">
+        <div class="a6steps" role="group" aria-label="三步動畫">
+          <button class="btn a6s" data-a6="1"><b>①</b> 還沒有 x</button>
+          <button class="btn a6s" data-a6="2"><b>②</b> 蒐集到 x</button>
+          <button class="btn a6s" data-a6="3"><b>③</b> 畫出迴歸線</button>
+        </div>
+        <div class="btnrow" style="margin-top:8px">
+          <button class="btn primary" id="a6play">▶ 自動播放</button>
+          <button class="btn" id="a6replay">重播</button>
+        </div>
+        <p class="a6msg" id="a6msg"></p>
+        <div class="a6bar" aria-hidden="true"><span class="sst" id="a6sst">SST</span><span class="ssr" id="a6ssr"></span><span class="sse" id="a6sse"></span></div>
+        <p class="num a6num" id="a6num"></p>
+      </div>
+      <div id="after6">
       <p class="lead"><strong>選一個 x（或直接點圖上的點）</strong>。實際的 y 離平均數 ȳ 的總距離，可以拆成「迴歸線解釋掉的部分」和「解釋不了的殘差」。</p>
       <div class="legend-row">
         <span><span class="sw" style="background:var(--grey-seg)"></span>總離差</span>
@@ -661,7 +693,13 @@ body.stage .refs p{font-size:16px}
         </ol>
       </div>
 
+      <details class="grad">
+        <summary>研究所延伸：ȳ 水平線就是 H₀ 的模型</summary>
+        <p>第 ① 步的 ȳ 水平線，就是斜率為 0 的模型：ŷ = ȳ，也就是 H₀：β₁ = 0 成立時的最佳預測。F 檢定問的正是：加入 x 之後，迴歸線多解釋掉的變異（SSR）夠不夠大，大到不像是隨機雜訊造成的。</p>
+        <p>換句話說，F 檢定是在比較兩個模型：只有截距的模型（SSE = SST）與加入 x 的模型（SSE 變小）。這個「模型比較」的想法，到複迴歸的階層迴歸（增量 F 檢定、ΔR²）會再用到。</p>
+      </details>
       <p class="lead">F 檢定問的是「整條迴歸線有沒有解釋力」。下一頁用 t 檢定和信賴區間，直接檢驗斜率 β₁。</p>
+      </div>
     </div>
 
     <!-- ---------- 6 ---------- -->
@@ -872,7 +910,7 @@ const PRESETS={
   curve:()=>{const r=rng(7);return mk([15,17,19,21,23,24,26,27,29,31,33,35,37].map(x=>[x,Math.round(330-1.15*(x-26)**2+gauss(r)*9)]));},
   funnel:()=>{const sg=[1,-1,1,-1,-1,1,-1,1,1,-1,1,-1,-1,1,-1,1],mg=[.6,.9,.5,1,.7,.8,1,.6,.9,.7,1,.8,.6,1,.9,.7];return mk([15,16,18,19,21,22,24,25,27,28,30,31,33,34,36,37].map((x,i)=>[x,Math.round(40+8.5*x+sg[i]*mg[i]*(x-13)*3.6)]));},
   outlier:()=>mk([...BASE,[34,120]]),
-  none:()=>{const r=rng(5);return mk(Array.from({length:14},()=>[Math.round((15+r()*22)*2)/2,Math.round(170+r()*170)]));},
+  none:()=>{const r=rng(39);return mk(Array.from({length:14},()=>[Math.round((15+r()*22)*2)/2,Math.round(170+r()*170)]));},
   clear:()=>[]
 };
 
@@ -917,8 +955,36 @@ function drawLine(b0,b1,color,w,extra=''){
   return `<line x1="${X(s[0][0])}" y1="${Y(s[0][1])}" x2="${X(s[1][0])}" y2="${Y(s[1][1])}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" ${extra}/>`;
 }
 
+const A6={step:1,a:0,r:0,done:false,anim:null,timer:null};
+const ease6=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+function stripPx(){ // 收攏在 Y 軸旁的直帶，杯數相近的點左右錯開
+  const idx=st.pts.map((p,i)=>i).sort((i,j)=>st.pts[i].y-st.pts[j].y),cols=[],out=new Array(st.pts.length);
+  for(const i of idx){const py=Y(st.pts[i].y);let c=0;while(cols[c]!==undefined&&Math.abs(cols[c]-py)<15)c++;cols[c]=py;out[i]=M.l+20+c*15;}
+  return out;
+}
+function render6anim(S){ // 回傳 {g, pts}，第 6 頁動畫尚未完成時使用
+  const sp=stripPx(),e=ease6(A6.a),er=ease6(A6.r),br=S.b1*er;let g='',lab='';
+  const px=st.pts.map((p,i)=>sp[i]+(X(p.x)-sp[i])*e);
+  if(A6.a<0.02){g+=`<rect x="${M.l+1}" y="${M.t}" width="${Math.max(...sp)-M.l+12}" height="${H-M.t-M.b}" fill="#F3F0FF"/>`;}
+  g+=`<line y1="${Y(S.ybar)}" y2="${Y(S.ybar)}" x1="${M.l}" x2="${W-M.r}" stroke="#555B7A" stroke-dasharray="5 5" stroke-width="1.5"/>`;
+  if(A6.r>0)g+=drawLine(S.ybar-br*S.xbar,br,'#6C4BEF',3.5);
+  st.pts.forEach((p,i)=>{const x=px[i];
+    if(A6.r<=0){g+=`<line x1="${x}" x2="${x}" y1="${Y(S.ybar)}" y2="${Y(p.y)}" stroke="#555B7A" stroke-width="2.8" stroke-linecap="round"/>`;}
+    else{const yh=S.ybar+br*(p.x-S.xbar);
+      g+=`<line x1="${x-4}" x2="${x-4}" y1="${Y(S.ybar)}" y2="${Y(p.y)}" stroke="#555B7A" stroke-width="2.5" stroke-linecap="round" stroke-opacity="${1-0.35*er}"/>`;
+      g+=`<line x1="${x+4}" x2="${x+4}" y1="${Y(S.ybar)}" y2="${Y(yh)}" stroke="#6C4BEF" stroke-width="2.5" stroke-linecap="round"/>`;
+      g+=`<line x1="${x+4}" x2="${x+4}" y1="${Y(yh)}" y2="${Y(p.y)}" stroke="#D61FA3" stroke-width="2.5" stroke-linecap="round"/>`;}
+  });
+  lab+=`<text x="${W-M.r-8}" y="${Y(S.ybar)-8}" text-anchor="end" font-size="16" font-weight="700" fill="#555B7A">ȳ = ${f1(S.ybar)} 杯</text>`;
+  if(A6.r>0.98)lab+=`<circle cx="${X(S.xbar)}" cy="${Y(S.ybar)}" r="6" fill="#555B7A"/><text x="${X(S.xbar)+10}" y="${Y(S.ybar)+24}" font-size="15" font-weight="700" fill="#555B7A">(x̄, ȳ)</text>`;
+  const cap=A6.a<0.02?'還沒有 x：只知道每天賣幾杯':(A6.r<=0?'蒐集到 x：點散開到各自的氣溫':'畫出迴歸線：總離差拆成兩段');
+  lab+=`<rect x="${(M.l+W-M.r)/2-170}" y="${M.t+8}" width="340" height="32" rx="16" fill="#F9E900"/><text x="${(M.l+W-M.r)/2}" y="${M.t+30}" text-anchor="middle" font-size="17" font-weight="900" fill="#0A1045" style="stroke:none">${cap}</text>`;
+  if(A6.a<0.02)lab+=`<text x="${(M.l+W-M.r)/2+60}" y="${H-M.b-14}" text-anchor="middle" font-size="15" fill="#7C819C">（氣溫 x 還沒有蒐集）</text>`;
+  return {g,lab,px};
+}
 function render(){
   const S=stats(st.pts),d=st.dom,t=st.tab;let g='';
+  const anim6=t===6&&S.ok&&!A6.done;
   if(t===6&&S.ok)syncXSel();
   // 網格與座標軸
   for(let v=Math.ceil(d.y0/d.sy)*d.sy;v<=d.y1+1e-9;v+=d.sy){g+=`<line x1="${M.l}" x2="${W-M.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ECE9F7"/><text x="${M.l-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#7C819C">${+v.toFixed(6)}</text>`;}
@@ -951,7 +1017,7 @@ function render(){
     g+=`<text x="${W-M.r-6}" y="${Y(S.ybar)-6}" text-anchor="end" font-size="13" fill="#555B7A" font-weight="700">ȳ = ${f1(S.ybar)}</text>`;
   }
   // 第 6 頁 ȳ 線
-  if(t===6&&S.n>0){
+  if(t===6&&S.n>0&&!anim6){
     g+=`<line y1="${Y(S.ybar)}" y2="${Y(S.ybar)}" x1="${M.l}" x2="${W-M.r}" stroke="#555B7A" stroke-dasharray="5 5" stroke-width="1.5"/><text x="${M.l+6}" y="${Y(S.ybar)-6}" font-size="13" fill="#555B7A" font-weight="700">ȳ = ${f1(S.ybar)}</text>`;
   }
   // 第 2 頁：使用者的線與殘差
@@ -976,7 +1042,7 @@ function render(){
     g+=`<text x="${M.l+12}" y="${M.t+22}" font-size="16" font-weight="700" fill="#4B32B8">95% 信賴區間：斜率 ${fmt(S.ciL,2)} ～ ${fmt(S.ciU,2)}</text>`;
   }
   // 迴歸線
-  const showReg=S.ok&&((t===1&&st.revealed)||t===3||t===4||t===6||t===7);
+  const showReg=S.ok&&((t===1&&st.revealed)||t===3||t===4||(t===6&&!anim6)||t===7);
   if(showReg){
     if(t===4){for(const p of st.pts){const yh=S.b0+S.b1*p.x;g+=`<line x1="${X(p.x)}" x2="${X(p.x)}" y1="${Y(p.y)}" y2="${Y(yh)}" stroke="#D61FA3" stroke-width="1.8"/>`;}}
     g+=drawLine(S.b0,S.b1,'#6C4BEF',3.5);
@@ -991,8 +1057,9 @@ function render(){
     }
   }
   // 第 6 頁：分解
-  let lab5='';
-  if(t===6&&S.ok){
+  let lab5='',a6=null;
+  if(anim6){a6=render6anim(S);g+=a6.g;lab5=a6.lab;}
+  if(t===6&&S.ok&&!anim6){
     const all=document.getElementById('showAllDecomp').checked;
     const seg=(p,w,o)=>{const yh=S.b0+S.b1*p.x,x=X(p.x);
       return `<line x1="${x-o}" x2="${x-o}" y1="${Y(S.ybar)}" y2="${Y(p.y)}" stroke="#555B7A" stroke-width="${w}" stroke-linecap="round"/>`+
@@ -1029,13 +1096,13 @@ function render(){
   }
   g+='</g>';
   // 資料點
-  for(const p of st.pts){
+  st.pts.forEach((p,i)=>{if(a6){g+=`<circle cx="${a6.px[i]}" cy="${Y(p.y)}" r="7.5" fill="#0A1045" stroke="#fff" stroke-width="2"/>`;return;}
     let fill='#0A1045';
     if(t===3&&S.n>0){fill=(p.x-S.xbar)*(p.y-S.ybar)>=0?'#6C4BEF':'#D61FA3';}
     const sel=(t===6&&st.selX!==null&&Math.abs(p.x-st.selX)<1e-9);
     g+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${sel?9.5:7.5}" fill="${fill}" stroke="#fff" stroke-width="2"/>`;
     if(sel)g+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="13" fill="none" stroke="#0A1045" stroke-width="2"/>`;
-  }
+  });
   g+=lab5;
   if(S.n===0){g+=`<text x="${(M.l+W-M.r)/2}" y="${(M.t+H-M.b)/2}" text-anchor="middle" font-size="16" fill="#7C819C">點一下圖面，加入第一個資料點</text>`;}
   else if(!S.ok){g+=`<text x="${(M.l+W-M.r)/2}" y="${M.t+30}" text-anchor="middle" font-size="15" fill="#7C819C">至少需要兩個 x 值不同的點，才畫得出迴歸線</text>`;}
@@ -1043,6 +1110,7 @@ function render(){
   updatePanels(S);
   if(t===5){render3d(S);upd3(S);}
   if(t===8)renderApa(S);
+  if(t===6)upd6(S);
 }
 
 /* ================= 側欄更新 ================= */
@@ -1052,7 +1120,8 @@ function updatePanels(S){
   // 統計列
   const showLine=S.ok&&(st.tab!==1||st.revealed)&&st.tab!==2;
   $('statbar').innerHTML=`<span><span class="lbl">樣本數 n</span><span class="big">${S.n}</span></span>`+
-    (st.tab===5&&S.ok&&S.n>2?`<span class="lineeq">${eqStr(S.b0,S.b1)}</span><span><span class="lbl">標準差 s = √MSE</span><span class="big">${fmt(S.se,2)}</span></span><span><span class="lbl">判定係數 R²</span><span class="big">${fmt(S.R2,3)}</span></span>`
+    (st.tab===6&&S.ok&&!A6.done?`<span><span class="lbl">平均數 ȳ</span><span class="big">${fmt(S.ybar,1)}</span></span><span><span class="lbl">總變異 SST</span><span class="big">${fmt(S.SST,0)}</span></span>`+(A6.r>0.98?`<span><span class="lbl">判定係數 R²</span><span class="big">${fmt(S.R2,3)}</span></span>`:'')
+      : st.tab===5&&S.ok&&S.n>2?`<span class="lineeq">${eqStr(S.b0,S.b1)}</span><span><span class="lbl">標準差 s = √MSE</span><span class="big">${fmt(S.se,2)}</span></span><span><span class="lbl">判定係數 R²</span><span class="big">${fmt(S.R2,3)}</span></span>`
       : showLine?`<span class="lineeq">${eqStr(S.b0,S.b1)}</span><span><span class="lbl">相關係數 r</span><span class="big">${fmt(S.r,3)}</span></span><span><span class="lbl">判定係數 R²</span><span class="big">${fmt(S.R2,3)}</span></span>`
       : st.tab===2? `<span class="lineeq" style="color:#A3127B">${eqStr(st.ub0,st.ub1)}</span><span><span class="lbl">你的 SSE</span><span class="big">${fmt(userSSE(),0)}</span></span>`
       : `<span class="lbl">${S.ok?'迴歸線尚未顯示：先猜一猜斜率':'需要至少兩個點'}</span>`);
@@ -1232,7 +1301,7 @@ function nearest(p,rad=14){let best=null,bd=rad;for(const q of st.pts){const d=M
 const inPlot=p=>p.x>=M.l&&p.x<=W-M.r&&p.y>=M.t&&p.y<=H-M.b;
 const snap=(v,s)=>Math.round(v/s)*s;
 let drag=null,dragSel=false;
-svg.addEventListener('pointerdown',ev=>{
+svg.addEventListener('pointerdown',ev=>{if(st.tab===6&&!A6.done)return;
   const p=svgPt(ev),hit=nearest(p);
   if(st.delMode){if(hit){st.pts=st.pts.filter(q=>q!==hit);render();}return;}
   if(hit){drag=hit;st.sel=hit.id;dragSel=(st.tab===6);if(st.tab===6)st.selX=hit.x;svg.setPointerCapture(ev.pointerId);render();return;}
@@ -1244,7 +1313,7 @@ svg.addEventListener('pointermove',ev=>{if(!drag)return;const p=svgPt(ev);
   drag.x=+snap(iX(cx),0.5).toFixed(1);drag.y=Math.round(iY(cy));if(dragSel)st.selX=drag.x;render();});
 const endDrag=()=>{drag=null;dragSel=false;};
 svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
-svg.addEventListener('dblclick',ev=>{const hit=nearest(svgPt(ev));if(hit){st.pts=st.pts.filter(q=>q!==hit);if(st.sel===hit.id)st.sel=null;render();}});
+svg.addEventListener('dblclick',ev=>{if(st.tab===6&&!A6.done)return;const hit=nearest(svgPt(ev));if(hit){st.pts=st.pts.filter(q=>q!==hit);if(st.sel===hit.id)st.sel=null;render();}});
 $('delMode').onclick=e=>{st.delMode=!st.delMode;e.currentTarget.setAttribute('aria-pressed',st.delMode);svg.style.cursor=st.delMode?'not-allowed':'crosshair';};
 
 /* ================= 控制項 ================= */
@@ -1456,6 +1525,43 @@ const end3=ev=>{if(!rot3)return;
 svg3.addEventListener('pointerup',end3);svg3.addEventListener('pointercancel',end3);
 svg3.addEventListener('dblclick',()=>{const L=V3.lastPin;if(L&&performance.now()-L.t<700){V3.pins=V3.pins.filter(p=>Math.abs(p-L.x)>=0.05);V3.lastPin=null;$('pinMsg').textContent='';draw3();}});
 
+/* ================= 第 6 頁：三步動畫 ================= */
+function stop6(){if(A6.anim){cancelAnimationFrame(A6.anim);A6.anim=null;}if(A6.timer){clearTimeout(A6.timer);A6.timer=null;}}
+function tween6(k,to,ms,done){
+  const from=A6[k];if(Math.abs(from-to)<1e-6||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){A6[k]=to;render();done&&done();return;}
+  const t0=performance.now();
+  const step=now=>{const u=Math.min(1,(now-t0)/ms);A6[k]=from+(to-from)*u;render();if(u<1)A6.anim=requestAnimationFrame(step);else{A6.anim=null;done&&done();}};
+  A6.anim=requestAnimationFrame(step);
+}
+function finish6(){A6.done=true;$('showAllDecomp').checked=true;render();}
+function go6(n,cb){
+  stop6();
+  if(n===1){A6.step=1;A6.done=false;A6.a=0;A6.r=0;render();cb&&cb();return;}
+  if(n===2){A6.step=2;A6.done=false;A6.r=0;tween6('a',1,1500,cb);return;}
+  A6.step=3;A6.done=false;
+  const rot=()=>{A6.r=0;tween6('r',1,1500,()=>{finish6();cb&&cb();});};
+  if(A6.a<1){tween6('a',1,1200,()=>{A6.timer=setTimeout(rot,350);});}else rot();
+}
+function upd6(S){
+  document.querySelectorAll('.a6s').forEach(b=>{const k=+b.dataset.a6;b.classList.toggle('on',k===A6.step);b.classList.toggle('done',k<A6.step);});
+  $('after6').classList.toggle('hide',!A6.done);
+  $('hint2d').style.visibility=A6.done?'':'hidden';
+  if(!S.ok){$('a6msg').textContent='需要至少兩個 x 值不同的點。';$('a6num').textContent='';return;}
+  const m={
+   1:`<strong>還沒有 x。</strong>假設我們只記下每天賣幾杯，不知道氣溫。這時候最好的猜法，就是每天都猜平均數 ȳ = <span class="num">${fmt(S.ybar,1)}</span> 杯。每個點離 ȳ 的灰色線就是<strong>總離差</strong>，平方後加總得到總變異 SST。`,
+   2:`<strong>蒐集到 x。</strong>把每天的氣溫也記下來，點就散開到各自的氣溫位置。灰色線的長度沒有變，SST 也沒有變，但點明顯往右上方排列：氣溫似乎能幫我們猜得更準。`,
+   3:`<strong>畫出迴歸線。</strong>ȳ 水平線以 (x̄, ȳ) 為中心轉成迴歸線，每條灰色線裂成兩段：<span class="c-blue"><strong>紫色</strong></span>是迴歸線解釋掉的部分（ŷ − ȳ），<span class="c-coral"><strong>桃紅色</strong></span>是解釋不了的殘差（y − ŷ）。平方後加總：SST = SSR + SSE。`};
+  $('a6msg').innerHTML=m[A6.step];
+  const sp=ease6(A6.r)*S.R2,full=A6.r>0.98||A6.done;
+  $('a6sst').style.flex=`${1-ease6(A6.r)} 1 0`;$('a6sst').textContent=A6.r<0.6?`SST = ${fmt(S.SST,0)}`:'';
+  $('a6ssr').style.flex=`${sp} 1 0`;$('a6ssr').textContent=full?`SSR ${fmt(S.R2*100,0)}%`:'';
+  $('a6sse').style.flex=`${ease6(A6.r)*(1-S.R2)} 1 0`;$('a6sse').textContent=full&&(1-S.R2)>0.12?`SSE ${fmt((1-S.R2)*100,0)}%`:'';
+  $('a6num').innerHTML=full?`SST ${fmt(S.SST,0)} = SSR ${fmt(S.SSR,0)} + SSE ${fmt(S.SSE,0)}；R² = SSR / SST = ${fmt(S.R2,3)}`:`總變異 SST = Σ(y − ȳ)² = ${fmt(S.SST,0)}`;
+}
+document.querySelectorAll('.a6s').forEach(b=>b.addEventListener('click',()=>go6(+b.dataset.a6)));
+$('a6replay').onclick=()=>go6(1);
+$('a6play').onclick=()=>{go6(1,()=>{A6.timer=setTimeout(()=>go6(2,()=>{A6.timer=setTimeout(()=>go6(3),900);}),1200);});};
+
 /* ================= 第 8 頁：論文怎麼寫 ================= */
 const a2=v=>v.toFixed(2).replace('-','−'),noLead=t=>t.replace(/^(−?)0\./,'$1.');
 const apaP=p=>p<0.001?'<i>p</i> &lt; .001':'<i>p</i> = '+noLead(p.toFixed(3));
@@ -1547,6 +1653,7 @@ function setTab(n){
   $('main').classList.toggle('full',n===9);
   const is3=n===5,is8=n===8;$('chart').toggleAttribute('hidden',is3||is8);$('chart3d').toggleAttribute('hidden',!is3);$('apaWrap').hidden=!is8;$('hint2d').hidden=is3||is8;$('view3d').hidden=!is3;
   if(!is3){stopSweep();stopAnim3();}
+  if(n!==6){stop6();$('hint2d').style.visibility='';}
   if(n===6&&st.selX===null&&st.pts.length){const S=stats(st.pts);if(S.ok){let best=st.pts[0],bd=-1;st.pts.forEach((p,i)=>{const sc=Math.min(Math.abs(S.b0+S.b1*p.x-S.ybar),Math.abs(S.res[i]));if(sc>bd){bd=sc;best=p;}});st.sel=best.id;st.selX=best.x;}}
   render();window.scrollTo({top:0});document.querySelector('.side').scrollTop=0;
   if(is3&&!V3.introDone){V3.introDone=true;intro3();}
