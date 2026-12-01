@@ -323,6 +323,54 @@ body.stage .refs p{font-size:16px}
   .line-cards{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ================= v08：章節與步驟 ================= */
+.stepbar{display:flex;align-items:center;gap:10px;padding:0 0 10px;margin-bottom:10px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:2}
+.stepbar .dots{display:flex;gap:8px;flex:1 1 auto;align-items:center}
+.stepbar .dot{width:14px;height:14px;border-radius:50%;background:var(--line);border:0;padding:0;cursor:pointer}
+.stepbar .dot.done{background:#B9AEF5}
+.stepbar .dot.cur{background:var(--blue);width:34px;border-radius:7px}
+.stepbar .slbl{color:var(--muted);font-size:.85rem;white-space:nowrap}
+.stepbar .btn{white-space:nowrap}
+.btn:disabled{opacity:.35;cursor:default}
+.step{display:none}
+.step.on{display:block}
+.fq{font-size:1.4rem;font-weight:900;line-height:1.35;margin:2px 0 12px}
+.fq .num{color:var(--blue)}
+.keybig{font-size:1.5rem;font-weight:900;color:var(--blue);margin:6px 0}
+.keybig.coral{color:#A3127B}
+.keymid{font-size:1.1rem;font-weight:900;color:#4B32B8;margin:8px 0}
+.chips{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.chips span{background:var(--wash);border-radius:var(--r);padding:8px 14px;font-weight:700}
+.chips span b{color:var(--blue);margin-right:8px}
+.box.try{background:#FFF9FD}
+.box.try h3{color:#A3127B;margin-bottom:4px}
+.box.try p{margin:0}
+details.more{margin:12px 0;border:1px solid var(--line);border-radius:var(--r);padding:2px 14px;background:#fff}
+details.more summary{cursor:pointer;font-weight:700;padding:8px 0;color:var(--ink2)}
+details.more[open]{padding-bottom:10px}
+.btn.sm{min-height:30px;padding:2px 12px;font-size:.85rem;margin-left:4px}
+.sidefoot{margin-top:18px;padding-top:8px;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem}
+.sidefoot p{margin:4px 0}
+.sidefoot .btn.sm{margin-left:0}
+.viewrow .btn{padding:4px 12px}
+body.stage main{padding:16px 40px 16px}
+body.stage nav.tabs button{font-size:20px;padding:10px 9px 12px}
+body.stage .stepbar .btn{font-size:19px;min-height:44px}
+body.stage .stepbar .slbl{font-size:16px}
+body.stage .fq{font-size:32px}
+body.stage .keybig{font-size:34px}
+body.stage .keymid{font-size:24px}
+body.stage .chips span{font-size:24px;padding:10px 16px}
+body.stage .box.try h3{font-size:20px;margin-top:0}
+body.stage details.more summary{font-size:19px}
+body.stage .btn.sm{font-size:16px;min-height:34px;padding:2px 12px}
+body.stage .sidefoot{font-size:15px}
+body.stage .legend-row{font-size:18px}
+body.stage .step h3{font-size:24px}
+body.stage .step p{line-height:1.6}
+body.stage .quiz h2{font-size:30px;margin:0 0 4px}
+@media (max-width:900px){.stepbar .slbl{display:none}}
 </style>
 </head>
 <body>
@@ -332,22 +380,20 @@ body.stage .refs p{font-size:16px}
     <h1>Jodus迴歸分析互動實驗室 <span class="eq">ŷ = b₀ + b₁x</span></h1>
     <p>手搖飲店：氣溫高 1°C，可以多賣幾杯？</p>
   </div>
-<nav class="tabs" role="tablist" aria-label="單元步驟">
-  <button role="tab" data-tab="1" aria-selected="true"><span class="n">1</span>點出散布圖</button>
-  <button role="tab" data-tab="2" aria-selected="false"><span class="n">2</span>找最佳的線</button>
-  <button role="tab" data-tab="3" aria-selected="false"><span class="n">3</span>係數怎麼算</button>
-  <button role="tab" data-tab="4" aria-selected="false"><span class="n">4</span>迴歸的假設</button>
-  <button role="tab" data-tab="5" aria-selected="false"><span class="n">5</span>立體看假設</button>
-  <button role="tab" data-tab="6" aria-selected="false"><span class="n">6</span>變異數分析</button>
-  <button role="tab" data-tab="7" aria-selected="false"><span class="n">7</span>t 檢定與區間</button>
-  <button role="tab" data-tab="8" aria-selected="false"><span class="n">8</span>論文怎麼寫</button>
-  <button role="tab" data-tab="9" aria-selected="false"><span class="n">9</span>自我檢測</button>
+<nav class="tabs" role="tablist" aria-label="單元章節">
+  <button role="tab" data-ch="1" aria-selected="true"><span class="n">1</span>找出迴歸線</button>
+  <button role="tab" data-ch="2" aria-selected="false"><span class="n">2</span>係數怎麼算</button>
+  <button role="tab" data-ch="3" aria-selected="false"><span class="n">3</span>迴歸的假設</button>
+  <button role="tab" data-ch="4" aria-selected="false"><span class="n">4</span>立體看假設</button>
+  <button role="tab" data-ch="5" aria-selected="false"><span class="n">5</span>檢定與區間</button>
+  <button role="tab" data-ch="6" aria-selected="false"><span class="n">6</span>論文怎麼寫</button>
+  <button role="tab" data-ch="7" aria-selected="false"><span class="n">7</span>自我檢測</button>
 </nav>
   <button class="btn fsbtn" id="fsBtn" title="全螢幕（F 鍵）">全螢幕</button>
 </header>
 
 <main id="main">
-  <!-- ===== 圖表區 ===== -->
+  <!-- ===== 圖表區（下方不放文字與按鈕） ===== -->
   <section class="stage" aria-label="散布圖">
     <div class="statbar" id="statbar"></div>
     <div class="chartwrap">
@@ -358,164 +404,139 @@ body.stage .refs p{font-size:16px}
         <div class="apa-head"><span class="apa-no">表 1</span><span class="apa-title">日均氣溫對每日銷售杯數的簡單線性迴歸分析</span></div>
         <div class="apa-scroll"><table class="apa" id="apaTable"></table></div>
         <p class="apa-note" id="apaNote"></p>
-        <div class="srcbox" id="srcBox"><b>點表格或段落裡的任何數字</b>，這裡會告訴你它是在哪一頁算出來的。</div>
+        <div class="srcbox" id="srcBox"><b>點表格或段落裡的任何數字</b>，這裡會告訴你它是在哪一章算出來的。</div>
         <h3 class="para-h">結果段落範例 <span class="tag blue">隨資料即時改寫</span></h3>
         <div class="para" id="apaPara"></div>
       </div>
       <svg id="chart3d" viewBox="0 0 680 470" role="img" aria-label="立體圖：地板是氣溫與銷售杯數，高度是機率密度" hidden></svg>
     </div>
-    <div class="toolbar"><div class="hint" id="view3d" hidden>
-      <span><kbd>拖曳</kbd> 旋轉</span>
-      <span><kbd>點地板</kbd> 選 x</span>
-      <span><kbd>點兩下曲線</kbd> 移除</span>
-      <button class="btn" data-view="top">俯視：回到 2D</button>
-      <button class="btn" data-view="oblique">斜上方</button>
-      <button class="btn" data-view="along">沿著迴歸線看</button>
-      <button class="btn" id="replay3">重播：立起來</button>
-    </div>
-    <div class="hint" id="hint2d">
-      <span><kbd>點空白處</kbd> 新增資料點</span>
-      <span><kbd>拖曳</kbd> 移動</span>
-      <span><kbd>點兩下</kbd> 刪除</span>
-      <button class="btn" id="delMode" aria-pressed="false">刪除模式（觸控用）</button>
-    </div>
-    <div class="presets" aria-label="載入資料">
-      <button class="btn" data-preset="base">手搖飲 12 天資料</button>
-      <button class="btn" data-preset="curve">太熱反而不出門（曲線）</button>
-      <button class="btn" data-preset="funnel">愈熱愈難預測（漏斗）</button>
-      <button class="btn" data-preset="outlier">加一天颱風天（離群值）</button>
-      <button class="btn" data-preset="none">毫無關係</button>
-      <button class="btn" data-preset="clear">清空</button>
-    </div></div>
   </section>
 
-  <!-- ===== 側欄 ===== -->
-  <section class="side">
+  <!-- ===== 右欄 ===== -->
+  <section class="side" id="side">
+    <div class="stepbar" id="stepbar">
+      <button class="btn" id="prevStep" aria-label="上一步">◀</button>
+      <div class="dots" id="dots"></div>
+      <span class="slbl" id="stepLbl"></span>
+      <button class="btn primary" id="nextStep">下一步 ▶</button>
+    </div>
 
-    <!-- ---------- 1 ---------- -->
-    <div class="panel on" data-panel="1">
-      <h2>先把數字變成散布圖</h2>
-      <p class="lead">巷口的手搖飲店記錄了 12 天的日均氣溫（x）和當天賣出的杯數（y）。每一天就是圖上的一個點。</p>
-
-      <div class="box try" id="guessBox">
-        <h3>先猜一猜</h3>
-        <p>看著這些點，你覺得氣溫每高 1°C，平均大約多賣幾杯？</p>
-        <div class="row2">
-          <input type="number" id="guessIn" placeholder="例如 5" step="0.5" aria-label="你的猜測（杯）">
-          <button class="btn primary" id="revealBtn">畫出迴歸線</button>
-        </div>
-        <p class="feedback" id="guessFb"></p>
+    <!-- ================= 第 1 章 找出迴歸線 ================= -->
+    <div class="step" data-ch="1" data-s="1">
+      <p class="fq">氣溫每高 1°C，平均會多賣幾杯？先猜一個數字。</p>
+      <div class="row2">
+        <input type="number" id="guessIn" placeholder="例如 5" step="0.5" aria-label="你的猜測（杯）">
+        <button class="btn primary" id="revealBtn">揭曉答案</button>
       </div>
+      <p class="feedback" id="guessFb"></p>
+      <div class="box try"><h3>動手試試</h3><p>看最左邊和最右邊的點：差了幾度、幾杯？用這兩個數字估估看。</p></div>
+      <details class="more"><summary>看說明</summary>
+        <p>巷口的手搖飲店記錄了 12 天的日均氣溫（x）和當天賣出的杯數（y），每一天就是圖上的一個點。先別計算，用眼睛看點的走勢猜一個數字。猜錯也沒關係，先猜再對答案，印象會更深。</p>
+      </details>
+    </div>
 
-      <div id="afterReveal" hidden>
-        <h3>迴歸線函數</h3>
-        <p style="font-size:1.25rem" class="c-blue num" id="eq1"></p>
-        <dl class="kv">
-          <dt>斜率 b₁</dt><dd id="m1b1"></dd>
-          <dt>截距 b₀</dt><dd id="m1b0"></dd>
-        </dl>
+    <div class="step" data-ch="1" data-s="2">
+      <p class="fq">迴歸線：氣溫每高 1°C，平均多賣 <span class="num" id="b1big"></span> 杯</p>
+      <p class="keybig" id="eq1"></p>
+      <dl class="kv">
+        <dt>斜率 b₁</dt><dd id="m1b1"></dd>
+        <dt>截距 b₀</dt><dd id="m1b0"></dd>
+      </dl>
+      <label class="chk"><input type="checkbox" id="showMeans1"> 顯示平均數 x̄、ȳ</label>
+      <div class="box try"><h3>動手試試</h3><p>把最右上角的點往下拖，看斜率怎麼變；再拖動靠近中間的點比較看看。</p></div>
+      <details class="more"><summary>看說明</summary>
         <p id="b1mean"></p>
-        <p class="lead" style="font-size:.92rem">截距 b₀ 是「氣溫 0°C」時的預測值。這已經超出資料範圍，台灣也幾乎不會發生，所以 b₀ 通常只用來把線「定位」，不直接解讀它的意義。</p>
+        <p>截距 b₀ 是「氣溫 0°C」時的預測值。這已經超出資料範圍，台灣也幾乎不會發生，所以 b₀ 通常只用來把線「定位」，不直接解讀它的意義。打開平均數，會發現迴歸線一定通過 (x̄, ȳ)。</p>
+        <p>離 x̄ 愈遠的點，對斜率的影響愈大；靠近中間的點上下移動，主要只會讓整條線平移。</p>
+        <details class="fold"><summary>資料表（可直接修改數字）</summary>
+          <div class="scroll" style="max-height:260px"><table class="calc datatable" id="dataTable"></table></div>
+          <p style="margin-top:8px"><button class="btn" id="addRow">新增一列</button></p>
+          <details style="margin-top:6px">
+            <summary style="cursor:pointer;color:var(--ink2)">貼上自己的資料</summary>
+            <p style="font-size:.88rem;color:var(--ink2)">每列一筆，x 與 y 以逗號、空白或 Tab 分隔（可直接從試算表複製兩欄貼上）。</p>
+            <textarea id="pasteArea" placeholder="18, 196&#10;20, 205&#10;..."></textarea>
+            <button class="btn primary" id="pasteBtn" style="margin-top:6px">套用資料</button>
+            <span id="pasteMsg" style="margin-left:8px;font-size:.9rem"></span>
+          </details>
+        </details>
+      </details>
+    </div>
 
-        <h3>用迴歸線做預測</h3>
-        <div class="sl-row">
-          <span>明天氣溫</span>
-          <input type="range" id="x0" min="10" max="40" step="0.5" value="30" aria-label="預測用氣溫">
-          <output id="x0out">30°C</output>
-        </div>
+    <div class="step" data-ch="1" data-s="3">
+      <p class="fq">明天的氣溫是這樣，預測會賣幾杯？</p>
+      <div class="sl-row">
+        <span>明天氣溫</span>
+        <input type="range" id="x0" min="10" max="40" step="0.5" value="30" aria-label="預測用氣溫">
+        <output id="x0out">30°C</output>
+      </div>
+      <p class="keybig" id="predBig"></p>
+      <p class="c-coral num" id="extrapWarn"></p>
+      <div class="box try"><h3>動手試試</h3><p>把氣溫拉到 38°C 以上，看看會出現什麼提醒。</p></div>
+      <details class="more"><summary>看說明</summary>
         <p id="predTxt"></p>
-        <p class="lead" style="font-size:.9rem" id="extrapWarn"></p>
-
-        <label class="chk"><input type="checkbox" id="showMeans1"> 顯示平均數 x̄、ȳ（迴歸線一定通過交點）</label>
-
-        <div class="box try">
-          <h3>動手試試</h3>
-          <ol>
-            <li>把最右上角的點往<strong>下</strong>拖，斜率怎麼變？</li>
-            <li>在右下角新增一個點，看一個點能把線「拉」多遠。</li>
-            <li>把點拖到靠近中間（x̄ 附近）上下移動，和拖動最邊緣的點相比，哪個對斜率影響大？</li>
-          </ol>
-        </div>
-      </div>
-
-      <details class="fold"><summary>資料表（可直接修改數字）</summary>
-      <div class="scroll" style="max-height:260px">
-        <table class="calc datatable" id="dataTable"></table>
-      </div>
-      <p style="margin-top:8px"><button class="btn" id="addRow">新增一列</button></p>
-      <details style="margin-top:6px">
-        <summary style="cursor:pointer;color:var(--ink2)">貼上自己的資料</summary>
-        <p style="font-size:.88rem;color:var(--ink2)">每列一筆，x 與 y 以逗號、空白或 Tab 分隔（可直接從試算表複製兩欄貼上）。</p>
-        <textarea id="pasteArea" placeholder="18, 196&#10;20, 205&#10;..."></textarea>
-        <button class="btn primary" id="pasteBtn" style="margin-top:6px">套用資料</button>
-        <span id="pasteMsg" style="margin-left:8px;font-size:.9rem"></span>
-      </details>
+        <p>預測值 ŷ 是「這種氣溫的日子，平均會賣幾杯」，個別某一天還是會有誤差。氣溫超出資料範圍時叫做「外推」，因為沒有資料可以確認關係是否還是直線，預測可能不可靠。</p>
       </details>
     </div>
 
-    <!-- ---------- 2 ---------- -->
-    <div class="panel" data-panel="2">
-      <h2>哪一條線最好？</h2>
-      <p class="lead">用滑桿畫出<span class="c-coral num">你自己的線</span>。每個點到線的垂直距離叫做<strong>殘差</strong>（residual）：實際值減掉預測值。</p>
-      <p style="text-align:center">$$e_i = y_i - \hat{y}_i$$</p>
-
-      <div class="box">
-        <div class="sl-row"><span>截距 b₀</span><input type="range" id="ub0" min="-200" max="400" step="1" value="150" aria-label="你的截距"><output id="ub0o"></output></div>
-        <div class="sl-row"><span>斜率 b₁</span><input type="range" id="ub1" min="-10" max="20" step="0.1" value="3" aria-label="你的斜率"><output id="ub1o"></output></div>
-        <p style="margin-top:10px">你的線：<span class="c-coral num" id="ueq"></span></p>
-        <p>你的殘差平方和 SSE：<span class="num c-coral" id="usse"></span></p>
-        <div class="meter" aria-hidden="true"><span id="umeter"></span></div>
-        <p style="font-size:.9rem;color:var(--ink2)" id="uratio"></p>
-        <p class="feedback" id="ufb"></p>
-      </div>
-
-      <label class="chk"><input type="checkbox" id="showSq"> 把每個殘差畫成正方形（面積 = 殘差²）</label>
+    <div class="step" data-ch="1" data-s="4">
+      <p class="fq">你能畫出比迴歸線更好的線嗎？</p>
+      <div class="sl-row"><span>截距 b₀</span><input type="range" id="ub0" min="-200" max="400" step="1" value="150" aria-label="你的截距"><output id="ub0o"></output></div>
+      <div class="sl-row"><span>斜率 b₁</span><input type="range" id="ub1" min="-10" max="20" step="0.1" value="3" aria-label="你的斜率"><output id="ub1o"></output></div>
+      <p>你的 SSE：<span class="keybig coral" id="usse"></span></p>
+      <div class="meter" aria-hidden="true"><span id="umeter"></span></div>
+      <p class="feedback" id="ufb"></p>
       <label class="chk"><input type="checkbox" id="showOLS2"> 顯示最小平方法的迴歸線</label>
-      <p><button class="btn" id="snapOLS">把我的線移到最佳位置</button></p>
-
-      <h3>最小平方法（least squares）</h3>
-      <p>迴歸線就是讓「所有正方形面積加起來最小」的那條線：</p>
-      <p style="text-align:center">$$\min_{b_0,\,b_1}\ \text{SSE}=\sum_{i=1}^{n}\left(y_i-b_0-b_1x_i\right)^2$$</p>
-      <div class="box wash">
-        <p><strong>為什麼要平方，不直接把殘差加起來？</strong></p>
-        <p>1. 殘差有正有負，直接相加會互相抵銷。任何通過 (x̄, ȳ) 的線，殘差總和都剛好是 0，根本分不出好壞。</p>
-        <p>2. 平方會讓「離得很遠的點」受到較重的懲罰，所以線會盡量不要漏掉任何一點。</p>
-        <p>3. 平方後的函數可以微分，能算出唯一的公式解（下一頁就會看到）。</p>
-      </div>
-      <p class="lead" style="font-size:.92rem">也因為平方會放大大誤差，離群值對迴歸線的影響特別大，回到第 1 頁拖拖看就知道。</p>
+      <div class="box try"><h3>動手試試</h3><p>調兩個滑桿，把 SSE 壓到最小值的 1.05 倍以內。<button class="btn sm" id="snapOLS">直接移到最佳位置</button></p></div>
+      <details class="more"><summary>看說明</summary>
+        <p>桃紅色是你自己的線：<span class="c-coral num" id="ueq"></span>。每個點到線的垂直距離叫做<strong>殘差</strong>（residual），也就是實際值減掉預測值：</p>
+        <p style="text-align:center">$$e_i = y_i - \hat{y}_i$$</p>
+        <p>SSE（殘差平方和）把所有殘差平方後加總，愈小表示線離點愈近。</p>
+        <p class="lead" id="uratio"></p>
+      </details>
     </div>
 
-    <!-- ---------- 3 ---------- -->
-    <div class="panel" data-panel="3">
-      <h2>斜率與截距是怎麼算出來的？</h2>
-      <p class="lead">以平均數 (x̄, ȳ) 為中心把圖切成四塊。每個點都和中心形成一個長方形，寬是 x − x̄，高是 y − ȳ。</p>
+    <div class="step" data-ch="1" data-s="5">
+      <p class="fq">為什麼要把殘差「平方」再加總？</p>
+      <label class="chk"><input type="checkbox" id="showSq"> 把每個殘差畫成正方形（面積 = 殘差²）</label>
+      <div class="chips">
+        <span><b>①</b>正負會互相抵銷</span>
+        <span><b>②</b>離很遠的點罰得重</span>
+        <span><b>③</b>能算出唯一解</span>
+      </div>
+      <div class="box try"><h3>動手試試</h3><p>找出面積最大的正方形，把那個點拖近線，看 SSE 降多少。</p></div>
+      <details class="more"><summary>看說明</summary>
+        <p><strong>最小平方法</strong>（least squares）：迴歸線就是讓「所有正方形面積加起來最小」的那條線。</p>
+        <p style="text-align:center">$$\min_{b_0,\,b_1}\ \text{SSE}=\sum_{i=1}^{n}\left(y_i-b_0-b_1x_i\right)^2$$</p>
+        <p>① 殘差有正有負，直接相加會互相抵銷。任何通過 (x̄, ȳ) 的線，殘差總和都剛好是 0，分不出好壞。</p>
+        <p>② 平方會讓「離得很遠的點」受到較重的懲罰，所以線會盡量不要漏掉任何一點。也因此，離群值對迴歸線的影響特別大。</p>
+        <p>③ 平方後的函數可以微分，能算出唯一的公式解（下一章就會看到）。</p>
+      </details>
+    </div>
+
+    <!-- ================= 第 2 章 係數怎麼算 ================= -->
+    <div class="step" data-ch="2" data-s="1">
+      <p class="fq">每個點和中心 (x̄, ȳ) 都形成一個長方形</p>
       <label class="chk"><input type="checkbox" id="showRects" checked> 顯示每個點的離差長方形</label>
-      <div class="legend-row" style="margin:4px 0 10px">
-        <span><span class="sw" style="background:var(--blue);height:10px"></span>右上、左下：乘積為正（推高斜率）</span>
-        <span><span class="sw" style="background:var(--coral);height:10px"></span>左上、右下：乘積為負（拉低斜率）</span>
+      <div class="legend-row" style="margin:6px 0">
+        <span><span class="sw" style="background:var(--blue);height:10px"></span>右上、左下：乘積為正</span>
+        <span><span class="sw" style="background:var(--coral);height:10px"></span>左上、右下：乘積為負</span>
       </div>
+      <div class="box try"><h3>動手試試</h3><p>把一個點從右上拖到右下，看它的長方形從紫色變成桃紅色。</p></div>
+      <details class="more"><summary>看說明</summary>
+        <p>以平均數 (x̄, ȳ) 為中心把圖切成四塊。每個點都和中心形成一個長方形，寬是 x − x̄，高是 y − ȳ。寬和高同號時（右上、左下）面積為正，會推高斜率；異號時（左上、右下）面積為負，會拉低斜率。</p>
+      </details>
+    </div>
 
-      <h3>步驟一　斜率 b₁</h3>
+    <div class="step" data-ch="2" data-s="2">
+      <p class="fq">斜率 b₁ ＝ 長方形面積的總和 ÷ x 的分散</p>
       <p style="text-align:center">$$b_1=\frac{\sum (x_i-\bar{x})(y_i-\bar{y})}{\sum (x_i-\bar{x})^2}=\frac{S_{xy}}{S_{xx}}$$</p>
-      <p>分子是所有長方形面積的總和（紫色減桃紅色）；分母是 x 自己的離散程度。紫色長方形愈多，斜率就愈正。</p>
       <p class="box wash num" id="b1steps"></p>
-
-      <h3>步驟二　截距 b₀</h3>
-      <p style="text-align:center">$$b_0=\bar{y}-b_1\bar{x}$$</p>
-      <p>把 (x̄, ȳ) 代入 ŷ = b₀ + b₁x 就能得到這個式子，所以<strong>迴歸線一定通過平均數交點</strong>。</p>
-      <p class="box wash num" id="b0steps"></p>
-
-      <details class="fold"><summary>展開計算表（隨圖上的點即時更新）</summary>
-      <div class="scroll"><table class="calc" id="calcTable"></table></div></details>
-
-      <div class="box try">
-        <h3>動手試試</h3>
-        <ol>
-          <li>把一個點從右上拖到右下，它的長方形會從紫色變成桃紅色，斜率跟著下降。</li>
-          <li>在 x̄ 那條直線上新增一個點，它的長方形寬度是 0，對斜率完全沒有貢獻。</li>
-        </ol>
-      </div>
-
+      <div class="box try"><h3>動手試試</h3><p>在 x̄ 那條虛線上新增一個點：它的長方形寬度是 0，對斜率有貢獻嗎？</p></div>
+      <details class="more"><summary>看說明</summary>
+        <p>分子是所有長方形面積的總和（紫色減桃紅色）；分母是 x 自己的離散程度。紫色長方形愈多，斜率就愈正。</p>
+        <details class="fold"><summary>展開計算表（隨圖上的點即時更新）</summary>
+          <div class="scroll"><table class="calc" id="calcTable"></table></div></details>
+      </details>
       <details class="grad">
         <summary>研究所延伸：其他寫法與推導</summary>
         <p>對 SSE 分別取 b₀、b₁ 的偏微分並令其為 0，可得<strong>正規方程式</strong>（normal equations）：</p>
@@ -527,56 +548,87 @@ body.stage .refs p{font-size:16px}
       </details>
     </div>
 
-    <!-- ---------- 4 ---------- -->
-    <div class="panel" data-panel="4">
-      <h2>迴歸的四個假設：L・I・N・E</h2>
-      <p class="lead">這些假設是對<strong>誤差項</strong>（用殘差來觀察）的要求，不是對 x 或 y 本身的要求。用下方按鈕換成不同的資料，看看殘差圖怎麼變。</p>
-      <div class="presets" style="margin:8px 0 12px">
+    <div class="step" data-ch="2" data-s="3">
+      <p class="fq">截距 b₀：讓迴歸線一定通過 (x̄, ȳ)</p>
+      <p style="text-align:center">$$b_0=\bar{y}-b_1\bar{x}$$</p>
+      <p class="box wash num" id="b0steps"></p>
+      <div class="box try"><h3>動手試試</h3><p>隨便拖動幾個點，看迴歸線是不是永遠通過兩條虛線的交點。</p></div>
+      <details class="more"><summary>看說明</summary>
+        <p>把 (x̄, ȳ) 代入 ŷ = b₀ + b₁x 就能得到這個式子，所以<strong>迴歸線一定通過平均數交點</strong>。先用斜率決定線的傾斜程度，再用截距把線「釘」在平均數交點上。</p>
+      </details>
+    </div>
+
+    <!-- ================= 第 3 章 迴歸的假設 ================= -->
+    <div class="shared" id="sh3" hidden>
+      <div class="presets" style="margin:0 0 10px">
         <button class="btn" data-preset="base">正常</button>
         <button class="btn" data-preset="curve">曲線</button>
         <button class="btn" data-preset="funnel">漏斗</button>
         <button class="btn" data-preset="outlier">離群值</button>
       </div>
-
       <div class="plots2">
-        <div><h3>殘差圖（殘差 vs. 預測值 ŷ）</h3>
+        <div><h3>殘差圖（殘差 vs. ŷ）</h3>
         <svg class="mini" id="residPlot" viewBox="0 0 420 240" aria-label="殘差圖"></svg></div>
         <div><h3>殘差直方圖</h3>
         <svg class="mini" id="residHist" viewBox="0 0 420 240" aria-label="殘差直方圖"></svg></div>
       </div>
-      <p style="font-size:.88rem;color:var(--ink2)">理想樣子：殘差圖的點隨機散在 0 這條線上下，看不出任何形狀；直方圖大致對稱、單峰。</p>
+    </div>
 
-      <div class="line-cards" style="margin-top:14px">
-        <div class="lc"><b class="L">L</b><strong>線性</strong>（Linearity）
-          <p>x 與 y 的平均關係是一條直線。<br><span class="c-coral">違反時</span>：殘差圖呈 U 形或倒 U 形（試試「曲線」）。這時 r 可能接近 0，但不代表沒有關係，只是關係不是直線。</p></div>
-        <div class="lc"><b class="L">I</b><strong>獨立性</strong>（Independence）
-          <p>各觀察值的誤差彼此無關。<br><span class="c-coral">注意</span>：散布圖看不出來，要從資料怎麼蒐集來判斷。例如連續 12 天的資料，昨天的生意可能影響今天。</p></div>
-        <div class="lc"><b class="L">N</b><strong>常態性</strong>（Normality）
-          <p>在每個 x 值下，誤差呈常態分配。<br><span class="c-coral">觀察</span>：殘差直方圖大致對稱、單峰，沒有極端值。</p></div>
-        <div class="lc"><b class="L">E</b><strong>變異數同質性</strong>（Equal variance）
-          <p>不論 x 大小，誤差的分散程度都相同。<br><span class="c-coral">違反時</span>：殘差圖呈漏斗狀（試試「漏斗」）。</p></div>
-      </div>
-
-      <div class="box wash" style="margin-top:14px">
+    <div class="step" data-ch="3" data-s="1">
+      <p class="fq">殘差圖：把迴歸線「拉平」來看誤差</p>
+      <div class="slot" data-for="sh3"></div>
+      <p class="keymid">理想：點隨機散在 0 上下，看不出形狀</p>
+      <div class="box try"><h3>動手試試</h3><p>先按「正常」，再按「離群值」，比較兩張殘差圖哪裡不一樣。</p></div>
+      <details class="more"><summary>看說明</summary>
+        <p>迴歸的四個假設（L・I・N・E）是對<strong>誤差項</strong>（用殘差來觀察）的要求，不是對 x 或 y 本身的要求。殘差圖的橫軸是預測值 ŷ、縱軸是殘差，等於把迴歸線拉成水平的 0 線。</p>
         <p><strong>為什麼要在意？</strong>假設成立時，最小平方法估計出來的係數才是不偏而且最有效率的，後面的 F 檢定、t 檢定與 p 值也才可信。假設不成立時，線還是畫得出來，但推論可能出錯。</p>
-      </div>
-      <p class="lead">下一頁把 N（常態性）和 E（變異數同質性）立體畫出來：每個 x 上面，都站著一座常態分配的「山」。</p>
+      </details>
+    </div>
 
+    <div class="step" data-ch="3" data-s="2">
+      <p class="fq">L 線性：殘差圖出現 U 形就違反</p>
+      <div class="slot" data-for="sh3"></div>
+      <div class="box try"><h3>動手試試</h3><p>按「曲線」：太熱反而不出門，殘差變成倒 U 形。</p></div>
+      <details class="more"><summary>看說明</summary>
+        <p><strong>線性</strong>（Linearity）：x 與 y 的平均關係是一條直線。違反時，殘差圖呈 U 形或倒 U 形。這時 r 可能接近 0，但不代表沒有關係，只是關係不是直線。</p>
+      </details>
+    </div>
+
+    <div class="step" data-ch="3" data-s="3">
+      <p class="fq">E 變異數同質性：殘差呈漏斗形就違反</p>
+      <div class="slot" data-for="sh3"></div>
+      <div class="box try"><h3>動手試試</h3><p>按「漏斗」：天氣愈熱，銷量愈難預測。</p></div>
+      <details class="more"><summary>看說明</summary>
+        <p><strong>變異數同質性</strong>（Equal variance）：不論 x 大小，誤差的分散程度都相同。違反時，殘差圖呈漏斗狀：x 愈大，殘差愈分散。下一章會把它立體畫出來。</p>
+      </details>
+    </div>
+
+    <div class="step" data-ch="3" data-s="4">
+      <p class="fq">I 獨立性、N 常態性：從資料蒐集與直方圖判斷</p>
+      <div class="slot" data-for="sh3"></div>
+      <div class="box try"><h3>動手試試</h3><p>看直方圖：按「正常」和「離群值」，哪一個比較對稱？</p></div>
+      <details class="more"><summary>看說明</summary>
+        <p><strong>獨立性</strong>（Independence）：各觀察值的誤差彼此無關。散布圖看不出來，要從資料怎麼蒐集來判斷。例如連續 12 天的資料，昨天的生意可能影響今天。</p>
+        <p><strong>常態性</strong>（Normality）：在每個 x 值下，誤差呈常態分配。觀察殘差直方圖是否大致對稱、單峰，沒有極端值。</p>
+      </details>
       <details class="grad">
         <summary>研究所延伸：常用的診斷方法</summary>
         <p><strong>獨立性</strong>：Durbin–Watson 統計量（約 2 表示沒有一階自我相關；明顯小於 2 為正自我相關）。目前資料依輸入順序計算：<span class="num" id="dwVal"></span></p>
         <p><strong>常態性</strong>：常態機率圖（Q-Q plot）、Shapiro–Wilk 檢定。樣本大時，依中央極限定理，係數的推論對常態假設較不敏感。</p>
         <p><strong>變異數同質性</strong>：Breusch–Pagan 或 White 檢定；違反時可改用穩健標準誤（heteroskedasticity-consistent standard errors）。</p>
         <p><strong>線性</strong>：加入 x² 項、對變數取對數，或改用非線性模型。</p>
-        <p><strong>影響點</strong>：槓桿值（leverage）與 Cook's 距離。第 1 頁的拖曳實驗就是在體驗「高槓桿點」的影響。</p>
+        <p><strong>影響點</strong>：槓桿值（leverage）與 Cook's 距離。第 1 章的拖曳實驗就是在體驗「高槓桿點」的影響。</p>
       </details>
     </div>
 
-    <!-- ---------- 5 立體看假設 ---------- -->
-    <div class="panel" data-panel="5">
-      <h2>把迴歸線立起來：每個 x 都有一座常態山</h2>
-      <p class="lead">地板就是原本的散布圖，往上長出來的高度是<strong>機率密度</strong>。氣溫固定在某個 x 時，當天的杯數 y 不會剛好等於 ŷ，而是在 ŷ 附近呈<strong>常態分配</strong>：山頂對準迴歸線，愈靠近 ŷ 的杯數愈常出現。</p>
-
+    <!-- ================= 第 4 章 立體看假設 ================= -->
+    <div class="shared" id="sh4" hidden>
+      <div class="btnrow viewrow" style="margin:0 0 10px">
+        <button class="btn" data-view="oblique">斜上方</button>
+        <button class="btn" data-view="along">沿著迴歸線看</button>
+        <button class="btn" data-view="top">俯視：回到 2D</button>
+        <button class="btn" id="replay3">重播：立起來</button>
+      </div>
       <div class="box xsel">
         <div class="xsel-row">
           <span class="xlbl">選一個氣溫 x</span>
@@ -592,65 +644,69 @@ body.stage .refs p{font-size:16px}
           <span id="pinMsg" class="pinmsg"></span>
         </div>
       </div>
-
       <div class="bignums" id="info3"></div>
-      <div class="legend-row" style="margin:6px 0">
-        <span><span class="sw" style="background:var(--coral)"></span>桃紅色：目前選取的 x</span>
-        <span><span class="sw" style="background:var(--blue);opacity:.6"></span>淡紫色：留下來比較的曲線</span>
-        <span><span class="sw" style="background:var(--blue)"></span>紫色實線：迴歸線</span>
-      </div>
+    </div>
+
+    <div class="step" data-ch="4" data-s="1">
+      <p class="fq">把迴歸線立起來：每個 x 都有一座常態山</p>
+      <div class="slot" data-for="sh4"></div>
+      <div class="box try"><h3>動手試試</h3><p>拖曳圖面旋轉看看；轉到看不懂時，按「斜上方」就能回來。</p></div>
+      <details class="more"><summary>看說明</summary>
+        <p>地板就是原本的散布圖，往上長出來的高度是<strong>機率密度</strong>。氣溫固定在某個 x 時，當天的杯數 y 不會剛好等於 ŷ，而是在 ŷ 附近呈<strong>常態分配</strong>：山頂對準迴歸線，愈靠近 ŷ 的杯數愈常出現。</p>
+        <p>桃紅色是目前選取的 x，淡紫色是留下來比較的曲線，紫色實線是迴歸線。每座山的山頂都排在迴歸線上（L 線性），每座山都左右對稱、只有一個山頂（N 常態性）。</p>
+        <p><strong>為什麼叫「機率密度」，不叫機率？</strong>杯數 y 是連續的數值，曲線的高度表示「這附近有多常出現」，<strong>曲線下的面積</strong>才是機率。例如 ŷ ± 2s 之間的面積約占 95%。</p>
+      </details>
+    </div>
+
+    <div class="step" data-ch="4" data-s="2">
+      <p class="fq">沿著迴歸線看：山疊成同一座＝同質性</p>
+      <div class="slot" data-for="sh4"></div>
+      <div class="box try"><h3>動手試試</h3><p>按「俯視：回到 2D」：山被壓扁成地板上的一段桃紅色線，就是約 95% 的日子會落在的範圍。</p></div>
+      <details class="more"><summary>看說明</summary>
+        <p><strong>變異數同質性</strong>：每座山一樣胖、一樣高，標準差都是 σ，不隨 x 改變。所以從迴歸線的方向看過去，所有的山會疊得剛剛好。</p>
+        <p><strong>獨立性</strong>：這張圖看不出來，還是要從資料怎麼蒐集來判斷。</p>
+      </details>
+    </div>
+
+    <div class="step" data-ch="4" data-s="3">
+      <p class="fq">違反同質性：愈往右，山愈矮、愈胖</p>
       <label class="chk"><input type="checkbox" id="hetero"> 違反變異數同質性（示意：氣溫愈高，銷售愈難預測）</label>
-
-      <div class="line-cards" style="margin-top:12px">
-        <div class="lc"><b class="L">L</b><strong>線性</strong><p>每座山的山頂（平均數 ŷ）都排在同一條直線上。</p></div>
-        <div class="lc"><b class="L">N</b><strong>常態性</strong><p>每座山都是常態分配：左右對稱、只有一個山頂。</p></div>
-        <div class="lc"><b class="L">E</b><strong>變異數同質性</strong><p>每座山一樣胖、一樣高，標準差都是 σ，不隨 x 改變。</p></div>
-        <div class="lc"><b class="L">I</b><strong>獨立性</strong><p>這張圖看不出來，還是要從資料怎麼蒐集來判斷。</p></div>
-      </div>
-
-      <div class="box wash" style="margin-top:12px">
-        <p><strong>為什麼 Z 軸叫「機率密度」，不叫機率？</strong>杯數 y 是連續的數值，曲線的高度表示「這附近有多常出現」，<strong>曲線下的面積</strong>才是機率。例如 ŷ ± 2s 之間的面積約占 95%。</p>
-      </div>
-
-      <div class="box try">
-        <h3>動手試試</h3>
-        <ol>
-          <li>按左下方「沿著迴歸線看」：所有的山疊成同一座。疊得剛剛好，就是變異數同質性。</li>
-          <li>勾選「違反變異數同質性」，再按「自動掃過」：愈往右，山愈矮、愈胖。回第 4 頁看「漏斗」的殘差圖，是同一件事。</li>
-          <li>按「俯視：回到 2D」：山被壓扁成地板上的一段線，桃紅色線段就是約 95% 的日子會落在的範圍。第一次轉的時候容易轉到看不懂，按「斜上方」就能回來。</li>
-        </ol>
-      </div>
-
+      <div class="slot" data-for="sh4"></div>
+      <div class="box try"><h3>動手試試</h3><p>按「沿著迴歸線看」：山再也疊不起來。這和第 3 章「漏斗」的殘差圖是同一件事。</p></div>
       <details class="grad">
         <summary>研究所延伸：條件分配與預測區間</summary>
         <p>簡單迴歸的模型可以寫成「給定 x 時，Y 的條件分配」：</p>
         <p style="text-align:center">$$Y\mid X=x\ \sim\ N\!\left(\beta_0+\beta_1x,\ \sigma^2\right)$$</p>
         <p style="text-align:center">$$f(y\mid x)=\frac{1}{\sigma\sqrt{2\pi}}\exp\!\left[-\frac{(y-\beta_0-\beta_1x)^2}{2\sigma^2}\right]$$</p>
         <p>圖上每一座山就是這個 f(y | x)。σ 未知，以 s = √MSE 估計，自由度 n − 2：<span class="num" id="g3s"></span></p>
-        <p>本頁的 ŷ ± 2s 把 b₀、b₁ 當成真值，是方便理解的近似。正式的 95% 預測區間還要加上係數的估計誤差，所以會稍寬一些（公式見第 7 頁延伸）：<span class="num" id="g3pi"></span></p>
+        <p>本章的 ŷ ± 2s 把 b₀、b₁ 當成真值，是方便理解的近似。正式的 95% 預測區間還要加上係數的估計誤差，所以會稍寬一些（公式見第 5 章最後一步的延伸）：<span class="num" id="g3pi"></span></p>
         <p>違反同質性時，σ² 會隨 x 改變（寫成 σ²ᵢ）。最小平方法的係數仍然不偏，但標準誤會失準，t 檢定與信賴區間跟著不可靠；常見的處理是加權最小平方法（WLS）或穩健標準誤。</p>
       </details>
     </div>
 
-    <!-- ---------- 6 ---------- -->
-    <div class="panel" data-panel="6">
-      <h2>迴歸的變異數分析：變異被拆成兩塊</h2>
+    <!-- ================= 第 5 章 檢定與區間 ================= -->
+    <div class="step" data-ch="5" data-s="1">
+      <p class="fq">有了氣溫，比「每天猜平均」準多少？</p>
       <div class="box a6box">
         <div class="a6steps" role="group" aria-label="三步動畫">
           <button class="btn a6s" data-a6="1"><b>①</b> 還沒有 x</button>
           <button class="btn a6s" data-a6="2"><b>②</b> 蒐集到 x</button>
           <button class="btn a6s" data-a6="3"><b>③</b> 畫出迴歸線</button>
         </div>
-        <div class="btnrow" style="margin-top:8px">
-          <button class="btn primary" id="a6play">▶ 自動播放</button>
-          <button class="btn" id="a6replay">重播</button>
-        </div>
         <p class="a6msg" id="a6msg"></p>
         <div class="a6bar" aria-hidden="true"><span class="sst" id="a6sst">SST</span><span class="ssr" id="a6ssr"></span><span class="sse" id="a6sse"></span></div>
         <p class="num a6num" id="a6num"></p>
       </div>
-      <div id="after6">
-      <p class="lead"><strong>選一個 x（或直接點圖上的點）</strong>。實際的 y 離平均數 ȳ 的總距離，可以拆成「迴歸線解釋掉的部分」和「解釋不了的殘差」。</p>
+      <div class="box try"><h3>動手試試</h3><p>按「重播」，注意第 ② 步灰色線的長度有沒有改變。<button class="btn sm" id="a6replay">重播</button></p></div>
+      <details class="grad">
+        <summary>研究所延伸：ȳ 水平線就是 H₀ 的模型</summary>
+        <p>第 ① 步的 ȳ 水平線，就是斜率為 0 的模型：ŷ = ȳ，也就是 H₀：β₁ = 0 成立時的最佳預測。F 檢定問的正是：加入 x 之後，迴歸線多解釋掉的變異（SSR）夠不夠大，大到不像是隨機雜訊造成的。</p>
+        <p>換句話說，F 檢定是在比較兩個模型：只有截距的模型（SSE = SST）與加入 x 的模型（SSE 變小）。這個「模型比較」的想法，到複迴歸的階層迴歸（增量 F 檢定、ΔR²）會再用到。</p>
+      </details>
+    </div>
+
+    <div class="step" data-ch="5" data-s="2">
+      <p class="fq">一個點離平均 ȳ 的距離，拆成兩段</p>
       <div class="legend-row">
         <span><span class="sw" style="background:var(--grey-seg)"></span>總離差</span>
         <span><span class="sw" style="background:var(--blue)"></span>迴歸解釋</span>
@@ -666,79 +722,69 @@ body.stage .refs p{font-size:16px}
         </div>
       </div>
       <p class="box wash num" id="selInfo">先在圖上點一個點。</p>
-      <label class="chk"><input type="checkbox" id="showAllDecomp"> 顯示所有點的分解</label>
-
-      <h3>平方後加總：SST = SSR + SSE</h3>
-      <div class="stack" aria-hidden="true"><span class="ssr" id="stSSR">SSR</span><span class="sse" id="stSSE">SSE</span></div>
-      <p class="num" id="ssLine"></p>
-      <p>判定係數 <strong>R² = SSR / SST</strong> = <span class="num c-blue" id="r2b"></span>：銷售杯數的變異中，約有 <span class="num" id="r2pct"></span> 可以由氣溫的線性關係解釋。</p>
-
-      <h3>變異數分析表</h3>
-      <table class="anova" id="anovaTable"></table>
-      <div class="box wash">
-        <p><strong>F 檢定在問什麼？</strong> H₀：β₁ = 0（氣溫對杯數沒有線性解釋力）。</p>
-        <p>F = MSR / MSE，就是「每個自由度平均解釋掉的變異」和「每個自由度平均剩下的雜訊」的比值。F 愈大，表示迴歸線解釋的部分遠大於雜訊。</p>
-        <p class="num" id="fInterp"></p>
-      </div>
-      <details class="fold"><summary>看公式</summary>
-      <p style="text-align:center">$$\underbrace{(y_i-\bar{y})}_{\text{總離差}}=\underbrace{(\hat{y}_i-\bar{y})}_{\text{迴歸解釋}}+\underbrace{(y_i-\hat{y}_i)}_{\text{殘差}}$$</p>
-      <p style="text-align:center">$$\sum(y_i-\bar{y})^2=\sum(\hat{y}_i-\bar{y})^2+\sum(y_i-\hat{y}_i)^2$$</p>
+      <div class="box try"><h3>動手試試</h3><p>用 ◀ ▶ 換一個 x，或直接點圖上的點：灰線一定等於紫線加桃紅線。</p></div>
+      <details class="more"><summary>看說明</summary>
+        <p>實際的 y 離平均數 ȳ 的總距離（總離差），可以拆成「迴歸線解釋掉的部分」和「解釋不了的殘差」。</p>
+        <p style="text-align:center">$$\underbrace{(y_i-\bar{y})}_{\text{總離差}}=\underbrace{(\hat{y}_i-\bar{y})}_{\text{迴歸解釋}}+\underbrace{(y_i-\hat{y}_i)}_{\text{殘差}}$$</p>
       </details>
-      <div class="box try">
-        <h3>動手試試</h3>
-        <ol>
-          <li>換成「毫無關係」的資料：SSR 幾乎為 0，F 很小，p 值很大。</li>
-          <li>把點拖得離線愈來愈遠：SSE 變大、R² 下降，F 也跟著下降。</li>
-          <li>只留 3 個點：誤差自由度只剩 1，即使 R² 很高，p 值也可能不顯著。</li>
-        </ol>
-      </div>
-
-      <details class="grad">
-        <summary>研究所延伸：ȳ 水平線就是 H₀ 的模型</summary>
-        <p>第 ① 步的 ȳ 水平線，就是斜率為 0 的模型：ŷ = ȳ，也就是 H₀：β₁ = 0 成立時的最佳預測。F 檢定問的正是：加入 x 之後，迴歸線多解釋掉的變異（SSR）夠不夠大，大到不像是隨機雜訊造成的。</p>
-        <p>換句話說，F 檢定是在比較兩個模型：只有截距的模型（SSE = SST）與加入 x 的模型（SSE 變小）。這個「模型比較」的想法，到複迴歸的階層迴歸（增量 F 檢定、ΔR²）會再用到。</p>
-      </details>
-      <p class="lead">F 檢定問的是「整條迴歸線有沒有解釋力」。下一頁用 t 檢定和信賴區間，直接檢驗斜率 β₁。</p>
-      </div>
     </div>
 
-    <!-- ---------- 6 ---------- -->
-    <div class="panel" data-panel="7">
-      <h2>斜率是真的，還是運氣？</h2>
-      <p class="lead">這 12 天只是一組樣本。換另外 12 天，算出來的 b₁ 會不一樣。我們想知道：母體的斜率 β₁ 是不是真的不等於 0？</p>
-      <p style="text-align:center">H₀：β₁ = 0（氣溫和杯數沒有線性關係）　　H₁：β₁ ≠ 0</p>
+    <div class="step" data-ch="5" data-s="3">
+      <p class="fq">全部平方後加總：SST = SSR + SSE</p>
+      <div class="stack" aria-hidden="true"><span class="ssr" id="stSSR">SSR</span><span class="sse" id="stSSE">SSE</span></div>
+      <p class="num" id="ssLine"></p>
+      <p class="keybig">R² = <span id="r2b"></span></p>
+      <label class="chk"><input type="checkbox" id="showAllDecomp"> 顯示所有點的分解</label>
+      <div class="box try"><h3>動手試試</h3><p>載入毫無關係的資料：紫色那一段幾乎消失，R² 接近 0。<button class="btn sm" data-preset="none">毫無關係</button> <button class="btn sm" data-preset="base">換回原始資料</button></p></div>
+      <details class="more"><summary>看說明</summary>
+        <p style="text-align:center">$$\sum(y_i-\bar{y})^2=\sum(\hat{y}_i-\bar{y})^2+\sum(y_i-\hat{y}_i)^2$$</p>
+        <p>判定係數 <strong>R² = SSR / SST</strong>：銷售杯數的變異中，約有 <span class="num" id="r2pct"></span> 可以由氣溫的線性關係解釋。R² 不是「點落在線上的比例」，也不代表因果。</p>
+      </details>
+    </div>
 
-      <h3>步驟一　斜率的標準誤 SE(b₁)</h3>
+    <div class="step" data-ch="5" data-s="4">
+      <p class="fq">F 檢定：解釋掉的變異，比雜訊大多少？</p>
+      <table class="anova" id="anovaTable"></table>
+      <p class="num" id="fInterp"></p>
+      <div class="box try"><h3>動手試試</h3><p>點兩下刪到只剩 3 個點：R² 很高，p 值卻可能不顯著。</p></div>
+      <details class="more"><summary>看說明</summary>
+        <p><strong>F 檢定在問什麼？</strong> H₀：β₁ = 0（氣溫對杯數沒有線性解釋力）。</p>
+        <p>F = MSR / MSE，就是「每個自由度平均解釋掉的變異」和「每個自由度平均剩下的雜訊」的比值。F 愈大，表示迴歸線解釋的部分遠大於雜訊。顯著只代表「有線性關聯」，不代表因果關係，也不代表模型的假設都成立。</p>
+      </details>
+    </div>
+
+    <div class="step" data-ch="5" data-s="5">
+      <p class="fq">換另外 12 天，斜率會晃動多少？</p>
       <p style="text-align:center">$$SE(b_1)=\frac{s_e}{\sqrt{S_{xx}}},\qquad s_e=\sqrt{\text{MSE}}$$</p>
-      <p>SE(b₁) 表示「換一組樣本，b₁ 大概會晃動多少」。點離線愈散（s<sub>e</sub> 大），SE 愈大；x 分布得愈開（S<sub>xx</sub> 大），SE 愈小。</p>
       <p class="box wash num" id="seSteps"></p>
+      <div class="box try"><h3>動手試試</h3><p>把幾個點拖得離線遠一點，看 SE(b₁) 變大。</p></div>
+      <details class="more"><summary>看說明</summary>
+        <p>這 12 天只是一組樣本。我們想知道：母體的斜率 β₁ 是不是真的不等於 0？H₀：β₁ = 0；H₁：β₁ ≠ 0。</p>
+        <p>SE(b₁) 表示「換一組樣本，b₁ 大概會晃動多少」。點離線愈散（s<sub>e</sub> 大），SE 愈大；x 分布得愈開（S<sub>xx</sub> 大），SE 愈小。</p>
+      </details>
+    </div>
 
-      <h3>步驟二　t 檢定</h3>
-      <p style="text-align:center">$$t=\frac{b_1-0}{SE(b_1)},\qquad df=n-2$$</p>
-      <p>t 表示 b₁ 離 0 有幾個標準誤遠。離得愈遠，愈不像是運氣造成的。</p>
+    <div class="step" data-ch="5" data-s="6">
+      <p class="fq">t：b₁ 離 0 有幾個標準誤遠？</p>
       <svg class="mini" id="tPlot" viewBox="0 0 420 210" aria-label="t 分配與觀察到的 t 值"></svg>
       <p class="num" id="tTxt"></p>
+      <div class="box try"><h3>動手試試</h3><p>刪到只剩 4 個點：拒絕區往外移，要更大的 t 才算顯著。</p></div>
+      <details class="more"><summary>看說明</summary>
+        <p style="text-align:center">$$t=\frac{b_1-0}{SE(b_1)},\qquad df=n-2$$</p>
+        <p>t 表示 b₁ 離 0 有幾個標準誤遠。離得愈遠，愈不像是運氣造成的。桃紅色的兩尾是拒絕區。</p>
+      </details>
+    </div>
 
-      <h3>步驟三　95% 信賴區間</h3>
-      <p style="text-align:center">$$b_1\pm t_{.025,\,n-2}\times SE(b_1)$$</p>
+    <div class="step" data-ch="5" data-s="7">
+      <p class="fq">95% 信賴區間：不含 0 ⇔ 拒絕 H₀</p>
       <svg class="mini" id="ciPlot" viewBox="0 0 420 110" aria-label="斜率的 95% 信賴區間"></svg>
       <p class="num" id="ciTxt"></p>
-      <p class="lead" style="font-size:.92rem">左圖的淡紫色扇形，就是斜率落在信賴區間內的所有迴歸線，都通過 (x̄, ȳ)。</p>
-
-      <div class="box wash">
-        <p><strong>兩種方法，同一個結論</strong>：信賴區間<strong>不包含 0</strong> ⇔ t 檢定在 α = .05 下<strong>拒絕 H₀</strong>。</p>
-        <p>簡單迴歸只有一個自變數，所以 t² = F，和上一頁的 F 檢定結論相同：<span class="num" id="t2F"></span></p>
-      </div>
-
-      <div class="box try">
-        <h3>動手試試</h3>
-        <ol>
-          <li>把幾個點拖得離線遠一點：s<sub>e</sub> 變大 → SE 變大 → 扇形變寬、t 變小。</li>
-          <li>刪到只剩 4 個點：自由度變小，臨界值變大，區間明顯變寬。</li>
-          <li>換成「毫無關係」的資料：信賴區間跨過 0，無法拒絕 H₀。</li>
-        </ol>
-      </div>
-
+      <div class="box try"><h3>動手試試</h3><p>載入毫無關係的資料：區間跨過 0，扇形張得很開。<button class="btn sm" data-preset="none">毫無關係</button> <button class="btn sm" data-preset="base">換回原始資料</button></p></div>
+      <details class="more"><summary>看說明</summary>
+        <p style="text-align:center">$$b_1\pm t_{.025,\,n-2}\times SE(b_1)$$</p>
+        <p>左圖的淡紫色扇形，就是斜率落在信賴區間內的所有迴歸線，都通過 (x̄, ȳ)。信賴區間不包含 0，和 t 檢定拒絕 H₀ 是同一件事。</p>
+        <p>簡單迴歸只有一個自變數，所以 t² = F，和 F 檢定結論相同：<span class="num" id="t2F"></span></p>
+      </details>
       <details class="grad">
         <summary>研究所延伸：信賴區間的正確解讀與兩種區間估計</summary>
         <p><strong>95% 的意思</strong>：如果重複抽樣很多次，每次都用同樣方法建立區間，約有 95% 的區間會涵蓋真正的 β₁。95% 描述的是方法的成功率，不是「β₁ 有 95% 機率落在這個特定區間」。</p>
@@ -747,51 +793,58 @@ body.stage .refs p{font-size:16px}
       </details>
     </div>
 
-    <!-- ---------- 8 論文怎麼寫 ---------- -->
-    <div class="panel" data-panel="8">
-      <h2>論文怎麼寫：把迴歸結果寫進論文</h2>
-      <p class="lead">前面每一頁算出來的數字，到了論文裡要用固定的格式交代。左邊是 APA 第七版格式的表格和結果段落，數字會跟著資料即時更新。</p>
+    <!-- ================= 第 6 章 論文怎麼寫 ================= -->
+    <div class="step" data-ch="6" data-s="1">
+      <p class="fq">先猜一猜：這段話哪 4 句寫錯了？</p>
+      <p class="bugpara" id="bugPara"></p>
+      <p class="feedback" id="bugFb"></p>
+      <div id="bugExp"></div>
+      <p><button class="btn" id="bugReset">重新找一次</button> <button class="btn" id="bugShow">直接看答案</button></p>
+      <details class="more"><summary>看說明</summary>
+        <p>以手搖飲 12 天資料為例，點你覺得有問題的句子。左邊是 APA 第七版格式的表格和結果段落，數字會跟著資料即時更新，可以拿來對照正確寫法。</p>
+      </details>
+    </div>
 
-      <div class="box try">
-        <h3>先猜一猜：這段話哪裡寫錯了？</h3>
-        <p style="font-size:.92rem;color:var(--ink2)">以手搖飲 12 天資料為例，下面這段有 <b>4 句</b>寫錯。點你覺得有問題的句子。</p>
-        <p class="bugpara" id="bugPara"></p>
-        <p class="feedback" id="bugFb"></p>
-        <div id="bugExp"></div>
-        <p><button class="btn" id="bugReset">重新找一次</button> <button class="btn" id="bugShow">直接看答案</button></p>
-      </div>
-
-      <h3>要報告哪些數字？</h3>
+    <div class="step" data-ch="6" data-s="2">
+      <p class="fq">要報告哪些數字？</p>
       <table class="anova rep-tbl">
         <thead><tr><th>數字</th><th>回答的問題</th><th>出處</th></tr></thead>
         <tbody>
-          <tr><td><i>n</i></td><td>用了多少筆資料？</td><td>第 1 頁</td></tr>
-          <tr><td><i>B</i>（未標準化係數）</td><td>x 每增加 1 單位，y 平均變多少？方向與大小</td><td>第 3 頁</td></tr>
-          <tr><td><i>SE</i>、95% CI</td><td>這個估計有多精確？</td><td>第 7 頁</td></tr>
-          <tr><td><i>t</i>(<i>df</i>)、<i>p</i></td><td>斜率是否顯著不等於 0？</td><td>第 7 頁</td></tr>
-          <tr><td><i>F</i>(1, <i>df</i>)、<i>R</i>²</td><td>整體模型有沒有解釋力？解釋多少？</td><td>第 6 頁</td></tr>
-          <tr><td>假設檢查</td><td>推論可不可信？</td><td>第 4、5 頁</td></tr>
+          <tr><td><i>n</i></td><td>用了多少筆資料？</td><td>第 1 章</td></tr>
+          <tr><td><i>B</i></td><td>x 多 1 單位，y 平均變多少？</td><td>第 2 章</td></tr>
+          <tr><td><i>SE</i>、95% CI</td><td>估計有多精確？</td><td>第 5 章</td></tr>
+          <tr><td><i>t</i>(<i>df</i>)、<i>p</i></td><td>斜率是否不等於 0？</td><td>第 5 章</td></tr>
+          <tr><td><i>F</i>(1, <i>df</i>)、<i>R</i>²</td><td>整體模型解釋多少？</td><td>第 5 章</td></tr>
+          <tr><td>假設檢查</td><td>推論可不可信？</td><td>第 3、4 章</td></tr>
         </tbody>
       </table>
-      <div class="box wash">
+      <div class="box try"><h3>動手試試</h3><p>點左邊表格裡的 <i>SE</i>，按「前往」回到它算出來的那一步。</p></div>
+      <details class="more"><summary>看說明</summary>
         <p><strong>只寫 <i>p</i> 值不夠。</strong>一項抽查 95 篇已發表健康研究的後設研究發現，九成以上的論文報告了 <i>p</i> 值，但只有不到六成提供標準誤或信賴區間這類不確定性指標，直接解讀係數大小的更只有約兩成（Jones et al., 2025）。<i>p</i> 值只說「是不是 0」，<i>B</i> 和信賴區間才說「有多大、多確定」。</p>
-      </div>
+      </details>
+    </div>
 
-      <h3>數字的格式規則（APA 第七版）</h3>
+    <div class="step" data-ch="6" data-s="3">
+      <p class="fq">數字的格式規則（APA 第七版）</p>
       <ol class="rules">
         <li>統計符號用<strong>斜體</strong>：<i>n</i>、<i>B</i>、<i>SE</i>、<i>t</i>、<i>F</i>、<i>p</i>、<i>R</i>²；希臘字母 β 不用斜體。</li>
-        <li>數值不可能大於 1 的，<strong>不加前導 0</strong>：<i>p</i> = .003、<i>R</i>² = .81、β = .90；可能大於 1 的要加：<i>B</i> = 0.45。</li>
-        <li><i>p</i> 值寫精確值（小數二或三位）；小於 .001 時寫 <i>p</i> &lt; .001，<strong>不寫 <i>p</i> = .000</strong>。</li>
-        <li>檢定統計量要附<strong>自由度</strong>：<i>t</i>(10) = 6.52、<i>F</i>(1, 10) = 42.51。</li>
-        <li>信賴區間寫成 95% CI [5.00, 10.19]，用方括號。</li>
-        <li>多數統計量取到小數第二位；表號粗體、表名斜體各占一行，表格只用橫線。</li>
+        <li>不可能大於 1 的數值<strong>不加前導 0</strong>：<i>p</i> = .003、<i>R</i>² = .81；<i>B</i> = 0.45 要加。</li>
+        <li>小於 .001 寫 <i>p</i> &lt; .001，<strong>不寫 <i>p</i> = .000</strong>。</li>
+        <li>檢定統計量附<strong>自由度</strong>：<i>t</i>(10) = 6.52、<i>F</i>(1, 10) = 42.51。</li>
+        <li>信賴區間用方括號：95% CI [5.00, 10.19]。</li>
       </ol>
+      <div class="box try"><h3>動手試試</h3><p>載入毫無關係的資料：左邊段落改寫成未達顯著的版本。<button class="btn sm" data-preset="none">毫無關係</button> <button class="btn sm" data-preset="base">換回原始資料</button></p></div>
+      <details class="more"><summary>看說明</summary>
+        <p>多數統計量取到小數第二位；<i>p</i> 值寫精確值（小數二或三位）。表號粗體、表名斜體各占一行，表格只用橫線。</p>
+      </details>
+    </div>
 
-      <h3>常見錯誤對照</h3>
+    <div class="step" data-ch="6" data-s="4">
+      <p class="fq">常見錯誤對照</p>
       <table class="anova cmp-tbl">
         <thead><tr><th>✗ 容易寫錯</th><th>✓ 建議寫法</th></tr></thead>
         <tbody>
-          <tr><td>氣溫升高「導致」銷售增加</td><td>氣溫與銷售呈正向關聯；氣溫可預測銷售。觀察資料不能下因果結論（Green et al., 2025）</td></tr>
+          <tr><td>氣溫升高「導致」銷售增加</td><td>氣溫與銷售呈正向關聯（觀察資料不能下因果結論；Green et al., 2025）</td></tr>
           <tr><td><i>p</i> = .000</td><td><i>p</i> &lt; .001</td></tr>
           <tr><td>係數達顯著（<i>p</i> &lt; .05）</td><td>寫出 <i>B</i>、<i>SE</i> 或 95% CI，並解讀「每 1°C 約多賣幾杯」</td></tr>
           <tr><td><i>R</i>² = .81 表示準確率 81%</td><td>銷售杯數的變異中，約 81% 可由氣溫解釋</td></tr>
@@ -799,16 +852,7 @@ body.stage .refs p{font-size:16px}
           <tr><td>只寫「符合迴歸假設」</td><td>交代怎麼檢查（殘差圖、常態機率圖）與結果</td></tr>
         </tbody>
       </table>
-
-      <div class="box try">
-        <h3>動手試試</h3>
-        <ol>
-          <li>點左下方「毫無關係」載入新資料：範例段落會改寫成「未達顯著」的版本，注意信賴區間包含 0。</li>
-          <li>回第 1 頁刪到只剩 4 個點：自由度變成 2，<i>t</i> 的臨界值變大，信賴區間明顯變寬。</li>
-          <li>點表格裡的 <i>SE</i>，看看它是第幾頁的哪個步驟算出來的。忘了也沒關係，按「前往」回去複習。</li>
-        </ol>
-      </div>
-
+      <div class="box try"><h3>動手試試</h3><p>回第 1 章刪到只剩 4 個點，再回來看信賴區間變多寬。</p></div>
       <details class="grad">
         <summary>研究所延伸：英文寫法、標準化係數與假設檢查的交代</summary>
         <p><strong>英文 APA 範例</strong>（隨資料更新）：</p>
@@ -817,26 +861,31 @@ body.stage .refs p{font-size:16px}
         <p><strong>假設檢查寫在哪裡？</strong>方法章節說明用什麼方式檢查（例如殘差對預測值散布圖、常態機率圖、Durbin–Watson），結果章節簡要報告檢查結果；違反時說明採取的處理（轉換變數、穩健標準誤等）。</p>
         <p><strong>表格與內文不要重複。</strong>數字已經放在表格時，內文挑重點說明意義即可，不必把表格每一格再唸一次。</p>
       </details>
-
-      <h3>參考文獻</h3>
-      <div class="refs">
-        <p>American Psychological Association. (2020). <i>Publication manual of the American Psychological Association</i> (7th ed.). https://doi.org/10.1037/0000165-000</p>
-        <p>Green, D. J., Smith, D. G., &amp; Whittle, R. (2025). Top 10 statistical pitfalls: A reviewer’s guide to avoiding common errors. <i>Heart, 112</i>(3), 139–143. https://doi.org/10.1136/heartjnl-2025-325939</p>
-        <p>Jones, L. V., Barnett, A. G., &amp; Vagenas, D. (2025). Linear regression reporting practices for health researchers, a cross-sectional meta-research study. <i>PLOS ONE, 20</i>(3), Article e0305150. https://doi.org/10.1371/journal.pone.0305150</p>
-      </div>
+      <details class="more"><summary>參考文獻</summary>
+        <div class="refs">
+          <p>American Psychological Association. (2020). <i>Publication manual of the American Psychological Association</i> (7th ed.). https://doi.org/10.1037/0000165-000</p>
+          <p>Green, D. J., Smith, D. G., &amp; Whittle, R. (2025). Top 10 statistical pitfalls: A reviewer’s guide to avoiding common errors. <i>Heart, 112</i>(3), 139–143. https://doi.org/10.1136/heartjnl-2025-325939</p>
+          <p>Jones, L. V., Barnett, A. G., &amp; Vagenas, D. (2025). Linear regression reporting practices for health researchers, a cross-sectional meta-research study. <i>PLOS ONE, 20</i>(3), Article e0305150. https://doi.org/10.1371/journal.pone.0305150</p>
+        </div>
+      </details>
     </div>
 
-    <!-- ---------- 9 ---------- -->
-    <div class="panel quiz" data-panel="9">
+    <!-- ================= 第 7 章 自我檢測 ================= -->
+    <div class="step quiz" data-ch="7" data-s="1">
       <h2>自我檢測</h2>
       <p class="lead">選一個答案，馬上就會看到解析。很多人第一次會在第 1、4、6 題選錯，錯了也沒關係，看解析就好。</p>
       <div id="quizBox"></div>
       <div class="qfoot"><p class="score" id="score"></p><button class="btn" id="quizReset">重新作答</button></div>
     </div>
+
+    <!-- ===== 右欄底部：操作提示與資料註記 ===== -->
+    <div class="sidefoot">
+      <p id="hint2d">點空白處新增・拖曳移動・點兩下刪除・→ 下一步 <button class="btn sm" id="delMode" aria-pressed="false">刪除模式（觸控用）</button></p>
+      <p id="hint3d" hidden>拖曳旋轉・點地板選 x・點兩下曲線移除</p>
+      <p><button class="btn sm" data-preset="base" id="resetData">↺ 回到原始資料</button>　教學用資料：手搖飲店的氣溫與銷售杯數為虛構數字，僅供課堂示範。</p>
+    </div>
   </section>
 </main>
-
-<footer>教學用資料：手搖飲店的氣溫與銷售杯數為虛構數字，僅供課堂示範。</footer>
 </div>
 
 <script>
@@ -915,7 +964,9 @@ const PRESETS={
 };
 
 /* ================= 狀態 ================= */
-const st={selX:null,freeX:false,pts:PRESETS.base(),tab:1,sel:null,revealed:false,dom:null,ub0:150,ub1:3,x0:30,delMode:false};
+const STEPS={1:5,2:3,3:4,4:3,5:7,6:4,7:1};
+const viewOf=(ch,s)=>ch===1?(s<=3?1:2):ch===2?3:ch===3?4:ch===4?5:ch===5?(s<=4?6:7):ch===6?8:9;
+const st={ch:1,s:1,selX:null,freeX:false,pts:PRESETS.base(),tab:1,sel:null,revealed:false,dom:null,ub0:150,ub1:3,x0:30,delMode:false};
 function niceDom(pts){
   if(pts.length<2) return {x0:10,x1:40,y0:0,y1:450};
   let xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
@@ -1000,21 +1051,22 @@ function render(){
     const cx=X(S.xbar),cy=Y(S.ybar);
     g+=`<rect x="${M.l}" y="${M.t}" width="${cx-M.l}" height="${cy-M.t}" fill="#FDF0F9"/><rect x="${cx}" y="${cy}" width="${W-M.r-cx}" height="${H-M.b-cy}" fill="#FDF0F9"/>`;
     g+=`<rect x="${cx}" y="${M.t}" width="${W-M.r-cx}" height="${cy-M.t}" fill="#F5F2FF"/><rect x="${M.l}" y="${cy}" width="${cx-M.l}" height="${H-M.b-cy}" fill="#F5F2FF"/>`;
-    if(document.getElementById('showRects').checked){
+    if(document.getElementById('showRects').checked&&st.s<=2){
       for(const p of st.pts){const pr=(p.x-S.xbar)*(p.y-S.ybar);const c=pr>=0?'#6C4BEF':'#D61FA3';
         const x=Math.min(cx,X(p.x)),y=Math.min(cy,Y(p.y));
         g+=`<rect x="${x}" y="${y}" width="${Math.abs(X(p.x)-cx)}" height="${Math.abs(Y(p.y)-cy)}" fill="${c}" fill-opacity=".13" stroke="${c}" stroke-opacity=".55" stroke-width="1"/>`;}
     }
-    g+=`<text x="${W-M.r-8}" y="${M.t+18}" text-anchor="end" font-size="13" fill="#4B32B8" font-weight="700">（+）×（+）＝ 正</text>`;
-    g+=`<text x="${M.l+8}" y="${H-M.b-10}" font-size="13" fill="#4B32B8" font-weight="700">（−）×（−）＝ 正</text>`;
-    g+=`<text x="${M.l+8}" y="${M.t+18}" font-size="13" fill="#A3127B" font-weight="700">（−）×（+）＝ 負</text>`;
-    g+=`<text x="${W-M.r-8}" y="${H-M.b-10}" text-anchor="end" font-size="13" fill="#A3127B" font-weight="700">（+）×（−）＝ 負</text>`;
+    if(st.s===1){
+    g+=`<text x="${W-M.r-8}" y="${M.t+18}" text-anchor="end" font-size="16" fill="#4B32B8" font-weight="700">（+）×（+）＝ 正</text>`;
+    g+=`<text x="${M.l+8}" y="${H-M.b-10}" font-size="16" fill="#4B32B8" font-weight="700">（−）×（−）＝ 正</text>`;
+    g+=`<text x="${M.l+8}" y="${M.t+18}" font-size="16" fill="#A3127B" font-weight="700">（−）×（+）＝ 負</text>`;
+    g+=`<text x="${W-M.r-8}" y="${H-M.b-10}" text-anchor="end" font-size="16" fill="#A3127B" font-weight="700">（+）×（−）＝ 負</text>`;}
   }
   if(showMeans&&S.n>0){
     g+=`<line x1="${X(S.xbar)}" x2="${X(S.xbar)}" y1="${M.t}" y2="${H-M.b}" stroke="#555B7A" stroke-dasharray="5 5" stroke-width="1.5"/>`;
     g+=`<line y1="${Y(S.ybar)}" y2="${Y(S.ybar)}" x1="${M.l}" x2="${W-M.r}" stroke="#555B7A" stroke-dasharray="5 5" stroke-width="1.5"/>`;
-    g+=`<text x="${X(S.xbar)+6}" y="${H-M.b-6}" font-size="13" fill="#555B7A" font-weight="700">x̄ = ${f1(S.xbar)}</text>`;
-    g+=`<text x="${W-M.r-6}" y="${Y(S.ybar)-6}" text-anchor="end" font-size="13" fill="#555B7A" font-weight="700">ȳ = ${f1(S.ybar)}</text>`;
+    g+=`<text x="${X(S.xbar)+6}" y="${H-M.b-6}" font-size="15" fill="#555B7A" font-weight="700">x̄ = ${f1(S.xbar)}</text>`;
+    g+=`<text x="${W-M.r-6}" y="${Y(S.ybar)-6}" text-anchor="end" font-size="15" fill="#555B7A" font-weight="700">ȳ = ${f1(S.ybar)}</text>`;
   }
   // 第 6 頁 ȳ 線
   if(t===6&&S.n>0&&!anim6){
@@ -1032,7 +1084,7 @@ function render(){
     g+=drawLine(b0,b1,'#D61FA3',3.5);
   }
   // 第 7 頁：斜率信賴區間扇形
-  if(t===7&&S.ok&&S.n>2){
+  if(t===7&&st.s===7&&S.ok&&S.n>2){
     const yA=(b,x)=>S.ybar+b*(x-S.xbar),xa=d.x0,xb=d.x1,cx=X(S.xbar),cy=Y(S.ybar);
     const tri=(x)=>`${X(x)},${Y(yA(S.ciL,x))} ${X(x)},${Y(yA(S.ciU,x))} ${cx},${cy}`;
     g+=`<polygon points="${tri(xa)}" fill="#6C4BEF" fill-opacity=".13"/><polygon points="${tri(xb)}" fill="#6C4BEF" fill-opacity=".13"/>`;
@@ -1042,31 +1094,35 @@ function render(){
     g+=`<text x="${M.l+12}" y="${M.t+22}" font-size="16" font-weight="700" fill="#4B32B8">95% 信賴區間：斜率 ${fmt(S.ciL,2)} ～ ${fmt(S.ciU,2)}</text>`;
   }
   // 迴歸線
-  const showReg=S.ok&&((t===1&&st.revealed)||t===3||t===4||(t===6&&!anim6)||t===7);
+  const showReg=S.ok&&((t===1&&st.revealed)||(t===3&&st.s>=2)||t===4||(t===6&&!anim6)||t===7);
   if(showReg){
     if(t===4){for(const p of st.pts){const yh=S.b0+S.b1*p.x;g+=`<line x1="${X(p.x)}" x2="${X(p.x)}" y1="${Y(p.y)}" y2="${Y(yh)}" stroke="#D61FA3" stroke-width="1.8"/>`;}}
     g+=drawLine(S.b0,S.b1,'#6C4BEF',3.5);
   }
+  if(t===3&&st.s===3&&S.ok){
+    g+=`<circle cx="${X(S.xbar)}" cy="${Y(S.ybar)}" r="11" fill="#F9E900" stroke="#0A1045" stroke-width="2"/>`;
+    g+=`<text x="${X(S.xbar)+16}" y="${Y(S.ybar)+28}" font-size="17" font-weight="900" fill="#0A1045">(x̄, ȳ)</text>`;
+  }
   // 第 1 頁：預測
-  if(t===1&&st.revealed&&S.ok){
+  if(t===1&&st.s===3&&st.revealed&&S.ok){
     const yh=S.b0+S.b1*st.x0;
     if(st.x0>=d.x0&&st.x0<=d.x1&&yh>=d.y0&&yh<=d.y1){
       g+=`<line x1="${X(st.x0)}" x2="${X(st.x0)}" y1="${H-M.b}" y2="${Y(yh)}" stroke="#6C4BEF" stroke-dasharray="3 4"/><line x1="${M.l}" x2="${X(st.x0)}" y1="${Y(yh)}" y2="${Y(yh)}" stroke="#6C4BEF" stroke-dasharray="3 4"/>`;
-      g+=`<circle cx="${X(st.x0)}" cy="${Y(yh)}" r="7" fill="#fff" stroke="#6C4BEF" stroke-width="3"/>`;
-      g+=`<text x="${X(st.x0)+10}" y="${Y(yh)+20}" font-size="13" fill="#4B32B8" font-weight="700">ŷ = ${f1(yh)}</text>`;
+      g+=`<circle cx="${X(st.x0)}" cy="${Y(yh)}" r="9" fill="#fff" stroke="#6C4BEF" stroke-width="3.5"/>`;
+      {const fl=X(st.x0)>W-M.r-170;g+=`<text x="${X(st.x0)+(fl?-14:14)}" y="${Y(yh)+26}" text-anchor="${fl?'end':'start'}" font-size="18" fill="#4B32B8" font-weight="900">ŷ = ${f1(yh)} 杯</text>`;}
     }
   }
   // 第 6 頁：分解
   let lab5='',a6=null;
   if(anim6){a6=render6anim(S);g+=a6.g;lab5=a6.lab;}
   if(t===6&&S.ok&&!anim6){
-    const all=document.getElementById('showAllDecomp').checked;
+    const all=document.getElementById('showAllDecomp').checked&&(st.s>=3||st.s===1);
     const seg=(p,w,o)=>{const yh=S.b0+S.b1*p.x,x=X(p.x);
       return `<line x1="${x-o}" x2="${x-o}" y1="${Y(S.ybar)}" y2="${Y(p.y)}" stroke="#555B7A" stroke-width="${w}" stroke-linecap="round"/>`+
       `<line x1="${x+o}" x2="${x+o}" y1="${Y(S.ybar)}" y2="${Y(yh)}" stroke="#6C4BEF" stroke-width="${w}" stroke-linecap="round"/>`+
       `<line x1="${x+o}" x2="${x+o}" y1="${Y(yh)}" y2="${Y(p.y)}" stroke="#D61FA3" stroke-width="${w}" stroke-linecap="round"/>`;};
     if(all) for(const p of st.pts) g+=seg(p,2.5,4);
-    if(st.selX!==null){
+    if(st.selX!==null&&st.s===2){
       const sx=st.selX,xs=X(sx),yh=S.b0+S.b1*sx,M5=matchPts();
       g+=`<rect x="${xs-16}" y="${M.t}" width="32" height="${H-M.t-M.b}" fill="#F9E900" fill-opacity=".16"/>`;
       g+=`<line x1="${xs}" x2="${xs}" y1="${M.t}" y2="${H-M.b}" stroke="#555B7A" stroke-dasharray="2 5" stroke-width="1.2"/>`;
@@ -1099,8 +1155,10 @@ function render(){
   st.pts.forEach((p,i)=>{if(a6){g+=`<circle cx="${a6.px[i]}" cy="${Y(p.y)}" r="7.5" fill="#0A1045" stroke="#fff" stroke-width="2"/>`;return;}
     let fill='#0A1045';
     if(t===3&&S.n>0){fill=(p.x-S.xbar)*(p.y-S.ybar)>=0?'#6C4BEF':'#D61FA3';}
-    const sel=(t===6&&st.selX!==null&&Math.abs(p.x-st.selX)<1e-9);
-    g+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${sel?9.5:7.5}" fill="${fill}" stroke="#fff" stroke-width="2"/>`;
+    if(t===3&&st.s===3)fill='#0A1045';
+    const sel=(t===6&&st.s===2&&st.selX!==null&&Math.abs(p.x-st.selX)<1e-9);
+    const dim=(t===1&&st.s===3)||(t===3&&st.s===3)||(t===6&&st.s===2&&st.selX!==null&&!sel);
+    g+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${sel?9.5:7.5}" fill="${fill}" fill-opacity="${dim?.28:1}" stroke="#fff" stroke-width="2"/>`;
     if(sel)g+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="13" fill="none" stroke="#0A1045" stroke-width="2"/>`;
   });
   g+=lab5;
@@ -1131,8 +1189,10 @@ function updatePanels(S){
     $('eq1').textContent=eqStr(S.b0,S.b1);
     $('m1b1').textContent=fmt(S.b1,2)+' 杯／°C';
     $('m1b0').textContent=fmt(S.b0,1)+' 杯';
+    $('b1big').textContent=fmt(S.b1,1);
     $('b1mean').innerHTML=S.b1>=0?`<strong>斜率的意思</strong>：氣溫每升高 1°C，預期平均銷售量增加約 <span class="num c-blue">${fmt(S.b1,1)}</span> 杯。`:`<strong>斜率的意思</strong>：氣溫每升高 1°C，預期平均銷售量減少約 <span class="num c-blue">${fmt(-S.b1,1)}</span> 杯。`;
     const yh=S.b0+S.b1*st.x0;
+    $('predBig').textContent=`預測 ŷ = ${fmt(yh,1)} 杯`;
     $('x0out').textContent=st.x0+'°C';
     $('predTxt').innerHTML=`氣溫 ${st.x0}°C 時，預測銷售：ŷ = ${fmt(S.b0,1)}${sgn(S.b1)}${fmt(Math.abs(S.b1),2)} × ${st.x0} = <span class="num c-blue">${fmt(yh,1)}</span> 杯（平均而言）`;
     const xs=st.pts.map(p=>p.x),mn=Math.min(...xs),mx=Math.max(...xs);
@@ -1300,15 +1360,18 @@ function svgPt(ev){const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY
 function nearest(p,rad=14){let best=null,bd=rad;for(const q of st.pts){const d=Math.hypot(X(q.x)-p.x,Y(q.y)-p.y);if(d<bd){bd=d;best=q;}}return best;}
 const inPlot=p=>p.x>=M.l&&p.x<=W-M.r&&p.y>=M.t&&p.y<=H-M.b;
 const snap=(v,s)=>Math.round(v/s)*s;
-let drag=null,dragSel=false;
+let drag=null,dragSel=false,lastTap=null;
 svg.addEventListener('pointerdown',ev=>{if(st.tab===6&&!A6.done)return;
-  const p=svgPt(ev),hit=nearest(p);
+  const p=svgPt(ev),hit=nearest(p),now=performance.now();
   if(st.delMode){if(hit){st.pts=st.pts.filter(q=>q!==hit);render();}return;}
-  if(hit){drag=hit;st.sel=hit.id;dragSel=(st.tab===6);if(st.tab===6)st.selX=hit.x;svg.setPointerCapture(ev.pointerId);render();return;}
+  // 點兩下刪除：自己判斷（每次重繪會換掉圓點元素，瀏覽器的 dblclick 不一定會觸發）
+  if(hit&&lastTap&&lastTap.id===hit.id&&now-lastTap.t<450){st.pts=st.pts.filter(q=>q!==hit);if(st.sel===hit.id)st.sel=null;lastTap=null;render();return;}
+  lastTap=hit?{id:hit.id,t:now,x:ev.clientX,y:ev.clientY}:null;
+  if(hit){drag=hit;st.sel=hit.id;dragSel=(st.tab===6&&st.s===2);if(dragSel)st.selX=hit.x;svg.setPointerCapture(ev.pointerId);render();return;}
   if(!inPlot(p)||st.tab===9)return;
-  const np={x:+snap(iX(p.x),0.5).toFixed(1),y:Math.round(iY(p.y)),id:++uid};st.pts.push(np);st.sel=np.id;drag=np;if(st.tab===6){st.selX=np.x;dragSel=true;}svg.setPointerCapture(ev.pointerId);render();
+  const np={x:+snap(iX(p.x),0.5).toFixed(1),y:Math.round(iY(p.y)),id:++uid};st.pts.push(np);st.sel=np.id;drag=np;if(st.tab===6&&st.s===2){st.selX=np.x;dragSel=true;}svg.setPointerCapture(ev.pointerId);render();
 });
-svg.addEventListener('pointermove',ev=>{if(!drag)return;const p=svgPt(ev);
+svg.addEventListener('pointermove',ev=>{if(!drag)return;if(lastTap&&Math.hypot(ev.clientX-lastTap.x,ev.clientY-lastTap.y)>6)lastTap=null;const p=svgPt(ev);
   const cx=Math.max(M.l,Math.min(W-M.r,p.x)),cy=Math.max(M.t,Math.min(H-M.b,p.y));
   drag.x=+snap(iX(cx),0.5).toFixed(1);drag.y=Math.round(iY(cy));if(dragSel)st.selX=drag.x;render();});
 const endDrag=()=>{drag=null;dragSel=false;};
@@ -1317,7 +1380,7 @@ svg.addEventListener('dblclick',ev=>{if(st.tab===6&&!A6.done)return;const hit=ne
 $('delMode').onclick=e=>{st.delMode=!st.delMode;e.currentTarget.setAttribute('aria-pressed',st.delMode);svg.style.cursor=st.delMode?'not-allowed':'crosshair';};
 
 /* ================= 控制項 ================= */
-document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{st.pts=PRESETS[b.dataset.preset]();st.sel=null;st.selX=null;refit();resetUserLine();if(st.tab===6)setTab(6);else render();}));
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{st.pts=PRESETS[b.dataset.preset]();st.sel=null;st.selX=null;refit();resetUserLine();if(st.tab===6)initSel6();render();}));
 ['showMeans1','showSq','showOLS2','showRects','showAllDecomp'].forEach(id=>$(id).addEventListener('change',render));
 $('xSel').addEventListener('input',e=>{const v=+e.target.value;if(st.freeX)st.selX=v;else{const xs=uniqXs();st.selX=xs[Math.round(v)];}render();});
 const stepX=d=>{if(st.freeX){st.selX=Math.min(st.dom.x1,Math.max(st.dom.x0,(st.selX??st.dom.x0)+d*0.5));}else{const xs=uniqXs();if(!xs.length)return;let k=xs.findIndex(v=>Math.abs(v-st.selX)<1e-9);k=Math.min(xs.length-1,Math.max(0,(k<0?0:k)+d));st.selX=xs[k];}render();};
@@ -1328,12 +1391,12 @@ $('ub1').addEventListener('input',e=>{st.ub1=+e.target.value;render();});
 $('snapOLS').onclick=()=>{const S=stats(st.pts);if(!S.ok)return;st.ub0=+S.b0.toFixed(2);st.ub1=+S.b1.toFixed(3);$('ub0').value=st.ub0;$('ub1').value=st.ub1;render();};
 $('revealBtn').onclick=()=>{
   const S=stats(st.pts);if(!S.ok){$('guessFb').textContent='先在圖上放至少兩個點。';return;}
-  st.revealed=true;$('afterReveal').hidden=false;
+  st.revealed=true;
   const g=parseFloat($('guessIn').value);
   if(Number.isFinite(g)){const diff=Math.abs(g-S.b1);
     $('guessFb').className='feedback'+(diff<=Math.abs(S.b1)*0.2?' ok':'');
-    $('guessFb').textContent=`你猜 ${g} 杯，迴歸線算出 ${fmt(S.b1,1)} 杯。`+(diff<=Math.abs(S.b1)*0.2?' 直覺很準！':' 差了一些，下面看看線是怎麼找出來的。');}
-  else $('guessFb').textContent=`迴歸線算出：每高 1°C，平均多賣 ${fmt(S.b1,1)} 杯。`;
+    $('guessFb').textContent=`你猜 ${g} 杯，迴歸線算出 ${fmt(S.b1,1)} 杯。`+(diff<=Math.abs(S.b1)*0.2?' 直覺很準！':' 差了一些，按「下一步」看線是怎麼找出來的。');}
+  else $('guessFb').textContent=`答案：每高 1°C，平均多賣 ${fmt(S.b1,1)} 杯。按「下一步」看迴歸線。`;
   render();
 };
 
@@ -1544,8 +1607,6 @@ function go6(n,cb){
 }
 function upd6(S){
   document.querySelectorAll('.a6s').forEach(b=>{const k=+b.dataset.a6;b.classList.toggle('on',k===A6.step);b.classList.toggle('done',k<A6.step);});
-  $('after6').classList.toggle('hide',!A6.done);
-  $('hint2d').style.visibility=A6.done?'':'hidden';
   if(!S.ok){$('a6msg').textContent='需要至少兩個 x 值不同的點。';$('a6num').textContent='';return;}
   const m={
    1:`<strong>還沒有 x。</strong>假設我們只記下每天賣幾杯，不知道氣溫。這時候最好的猜法，就是每天都猜平均數 ȳ = <span class="num">${fmt(S.ybar,1)}</span> 杯。每個點離 ȳ 的灰色線就是<strong>總離差</strong>，平方後加總得到總變異 SST。`,
@@ -1559,30 +1620,30 @@ function upd6(S){
   $('a6num').innerHTML=full?`SST ${fmt(S.SST,0)} = SSR ${fmt(S.SSR,0)} + SSE ${fmt(S.SSE,0)}；R² = SSR / SST = ${fmt(S.R2,3)}`:`總變異 SST = Σ(y − ȳ)² = ${fmt(S.SST,0)}`;
 }
 document.querySelectorAll('.a6s').forEach(b=>b.addEventListener('click',()=>go6(+b.dataset.a6)));
-$('a6replay').onclick=()=>go6(1);
-$('a6play').onclick=()=>{go6(1,()=>{A6.timer=setTimeout(()=>go6(2,()=>{A6.timer=setTimeout(()=>go6(3),900);}),1200);});};
+function play6(){go6(1,()=>{A6.timer=setTimeout(()=>go6(2,()=>{A6.timer=setTimeout(()=>go6(3),900);}),1200);});}
+$('a6replay').onclick=play6;
 
 /* ================= 第 8 頁：論文怎麼寫 ================= */
 const a2=v=>v.toFixed(2).replace('-','−'),noLead=t=>t.replace(/^(−?)0\./,'$1.');
 const apaP=p=>p<0.001?'<i>p</i> &lt; .001':'<i>p</i> = '+noLead(p.toFixed(3));
 const apaPcell=p=>p<0.001?'&lt; .001':noLead(p.toFixed(3));
 const SRC={
- n:{pg:1,t:'樣本數 <i>n</i>：資料點的個數，也就是第 1 頁散布圖上有幾個點。'},
- b1:{pg:3,t:'斜率 <i>B</i>（b₁）= S<sub>xy</sub> ÷ S<sub>xx</sub>，第 3 頁步驟一：氣溫每升高 1°C，平均多賣的杯數。'},
- b0:{pg:3,t:'截距 <i>B</i>（b₀）= ȳ − b₁x̄，第 3 頁步驟二：x = 0 時的預測值，通常不解讀。'},
- se1:{pg:7,t:'<i>SE</i>(b₁) = s ÷ √S<sub>xx</sub>，第 7 頁步驟一：換一組樣本，b₁ 大概會晃動多少。'},
- se0:{pg:7,t:'<i>SE</i>(b₀) = s × √(1/n + x̄² / S<sub>xx</sub>)：截距的標準誤，概念和第 7 頁的 <i>SE</i>(b₁) 相同。'},
- beta:{pg:3,t:'標準化係數 β：把 x、y 都換成 z 分數之後的斜率。簡單迴歸中 β 就等於相關係數 <i>r</i>（第 3 頁研究所延伸：b₁ = r × s<sub>y</sub> ÷ s<sub>x</sub>）。'},
- t1:{pg:7,t:'<i>t</i> = b₁ ÷ <i>SE</i>(b₁)，自由度 n − 2，第 7 頁步驟二。'},
- t0:{pg:7,t:'截距的 <i>t</i> = b₀ ÷ <i>SE</i>(b₀)，檢定 H₀：β₀ = 0，一般較少解讀。'},
- p1:{pg:7,t:'斜率的雙尾 <i>p</i> 值，來自第 7 頁步驟二的 t 分配。簡單迴歸中它和 F 檢定的 <i>p</i> 值相同。'},
- p0:{pg:7,t:'截距的雙尾 <i>p</i> 值。'},
- ci1:{pg:7,t:'b₁ 的 95% 信賴區間 = b₁ ± t 臨界值 × <i>SE</i>，第 7 頁步驟三。區間不含 0 ⇔ 拒絕 H₀。'},
- ci0:{pg:7,t:'b₀ 的 95% 信賴區間，算法和斜率相同。'},
- r2:{pg:6,t:'<i>R</i>² = SSR ÷ SST，第 6 頁：y 的變異中可由 x 解釋的比例。'},
- F:{pg:6,t:'<i>F</i> = MSR ÷ MSE，自由度 (1, n − 2)，第 6 頁的變異數分析表。'},
- df:{pg:7,t:'殘差自由度 n − 2：估計了截距和斜率兩個參數，所以減 2。'},
- asm:{pg:4,t:'假設要看第 4 頁的殘差圖、直方圖自己判斷（第 5 頁的立體圖可以幫助理解），程式無法替你下結論，這句請依實際情形改寫。'}
+ n:{go:[1,2],t:'樣本數 <i>n</i>：資料點的個數，也就是散布圖上有幾個點。'},
+ b1:{go:[2,2],t:'斜率 <i>B</i>（b₁）= S<sub>xy</sub> ÷ S<sub>xx</sub>：氣溫每升高 1°C，平均多賣的杯數。'},
+ b0:{go:[2,3],t:'截距 <i>B</i>（b₀）= ȳ − b₁x̄：x = 0 時的預測值，通常不解讀。'},
+ se1:{go:[5,5],t:'<i>SE</i>(b₁) = s ÷ √S<sub>xx</sub>：換一組樣本，b₁ 大概會晃動多少。'},
+ se0:{go:[5,5],t:'<i>SE</i>(b₀) = s × √(1/n + x̄² / S<sub>xx</sub>)：截距的標準誤，概念和 <i>SE</i>(b₁) 相同。'},
+ beta:{go:[2,2],t:'標準化係數 β：把 x、y 都換成 z 分數之後的斜率。簡單迴歸中 β 就等於相關係數 <i>r</i>（b₁ = r × s<sub>y</sub> ÷ s<sub>x</sub>，見研究所延伸）。'},
+ t1:{go:[5,6],t:'<i>t</i> = b₁ ÷ <i>SE</i>(b₁)，自由度 n − 2。'},
+ t0:{go:[5,6],t:'截距的 <i>t</i> = b₀ ÷ <i>SE</i>(b₀)，檢定 H₀：β₀ = 0，一般較少解讀。'},
+ p1:{go:[5,6],t:'斜率的雙尾 <i>p</i> 值，來自 t 分配。簡單迴歸中它和 F 檢定的 <i>p</i> 值相同。'},
+ p0:{go:[5,6],t:'截距的雙尾 <i>p</i> 值。'},
+ ci1:{go:[5,7],t:'b₁ 的 95% 信賴區間 = b₁ ± t 臨界值 × <i>SE</i>。區間不含 0 ⇔ 拒絕 H₀。'},
+ ci0:{go:[5,7],t:'b₀ 的 95% 信賴區間，算法和斜率相同。'},
+ r2:{go:[5,3],t:'<i>R</i>² = SSR ÷ SST：y 的變異中可由 x 解釋的比例。'},
+ F:{go:[5,4],t:'<i>F</i> = MSR ÷ MSE，自由度 (1, n − 2)，見變異數分析表。'},
+ df:{go:[5,6],t:'殘差自由度 n − 2：估計了截距和斜率兩個參數，所以減 2。'},
+ asm:{go:[3,1],t:'假設要看殘差圖、直方圖自己判斷（第 4 章的立體圖可以幫助理解），程式無法替你下結論，這句請依實際情形改寫。'}
 };
 const sp=(k,h)=>`<span data-src="${k}">${h}</span>`;
 let srcOn=null;
@@ -1603,7 +1664,7 @@ function renderApa(S){
     z+=`整體模型未達顯著，${sp('F',`<i>F</i>(1, ${df}) = ${a2(S.F)}，${apaP(S.p)}`)}，${sp('r2','<i>R</i>² = '+noLead(a2(S.R2)))}。`;
     z+=`日均氣溫的迴歸係數 ${sp('b1','<i>B</i> = '+a2(S.b1))}，${sp('se1','<i>SE</i> = '+a2(S.seb1))}，${sp('ci1',`95% CI [${a2(S.ciL)}, ${a2(S.ciU)}]`)}，信賴區間包含 0，目前資料不足以說明日均氣溫與每日銷售杯數之間有線性關係。`;
   }
-  z+=sp('asm','<span class="todo">〔請依第 4 頁殘差圖改寫，例如：殘差圖未呈現明顯的曲線或漏斗型態，線性與變異數同質性假設大致成立。〕</span>');
+  z+=sp('asm','<span class="todo">〔請依第 3 章殘差圖改寫，例如：殘差圖未呈現明顯的曲線或漏斗型態，線性與變異數同質性假設大致成立。〕</span>');
   $('apaPara').innerHTML=z;
   let e=`A simple linear regression was conducted to examine whether mean daily temperature predicted the number of cups sold per day (<i>n</i> = ${n}). `;
   e+=sig?`The model was statistically significant, <i>F</i>(1, ${df}) = ${a2(S.F)}, ${apaP(S.p)}, <i>R</i><sup>2</sup> = ${noLead(a2(S.R2))}. Each 1 °C increase in temperature was associated with ${up?'an increase':'a decrease'} of ${Math.abs(S.b1).toFixed(2)} cups per day, <i>B</i> = ${a2(S.b1)}, <i>SE</i> = ${a2(S.seb1)}, 95% CI [${a2(S.ciL)}, ${a2(S.ciU)}], <i>t</i>(${df}) = ${a2(S.t)}, ${apaP(p1)}.`
@@ -1614,9 +1675,9 @@ function renderApa(S){
 function showSrc(k){
   const d=SRC[k];if(!d)return;srcOn=k;
   document.querySelectorAll('#apaWrap [data-src]').forEach(el=>el.classList.toggle('on',el.dataset.src===k));
-  $('srcBox').innerHTML=`${d.t}<button class="btn" data-goto="${d.pg}">前往第 ${d.pg} 頁 →</button>`;
+  $('srcBox').innerHTML=`${d.t}<button class="btn" data-goto="${d.go.join('-')}">前往第 ${d.go[0]} 章第 ${d.go[1]} 步 →</button>`;
 }
-$('apaWrap').addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){setTab(+g.dataset.goto);return;}const el=e.target.closest('[data-src]');if(el)showSrc(el.dataset.src);});
+$('apaWrap').addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){const [c,s]=g.dataset.goto.split('-').map(Number);goStep(c,s);return;}const el=e.target.closest('[data-src]');if(el)showSrc(el.dataset.src);});
 
 const BUGS=[
  {t:'本研究以簡單線性迴歸分析日均氣溫與每日銷售杯數的關係（<i>n</i> = 12）。'},
@@ -1638,28 +1699,55 @@ function markBug(i){
   if(bugFound.has(i))return;bugFound.add(i);el.classList.add('hit');
   $('bugExp').insertAdjacentHTML('beforeend',`<p><b>第 ${i+1} 句</b>：${b.e}</p>`);
   const done=bugFound.size===NBUG;$('bugFb').className='feedback'+(done?' ok':'');
-  $('bugFb').textContent=done?`全部找到了！共 ${NBUG} 句。對照下面的「常見錯誤對照」再複習一次。`:`找到了！已找到 ${bugFound.size} / ${NBUG} 句`;
+  $('bugFb').textContent=done?`全部找到了！共 ${NBUG} 句。按「下一步」看要報告哪些數字。`:`找到了！已找到 ${bugFound.size} / ${NBUG} 句`;
 }
 $('bugPara').addEventListener('click',e=>{const el=e.target.closest('[data-bug]');if(el)markBug(+el.dataset.bug);});
 $('bugReset').onclick=buildBugs;
 $('bugShow').onclick=()=>BUGS.forEach((b,i)=>{if(b.e)markBug(i);});
 buildBugs();
 
-/* ================= 分頁 ================= */
+/* ================= 章節與步驟 ================= */
 const tabs=document.querySelectorAll('nav.tabs button');
-function setTab(n){
-  st.tab=n;tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==n));
-  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.dataset.panel==n));
-  $('main').classList.toggle('full',n===9);
-  const is3=n===5,is8=n===8;$('chart').toggleAttribute('hidden',is3||is8);$('chart3d').toggleAttribute('hidden',!is3);$('apaWrap').hidden=!is8;$('hint2d').hidden=is3||is8;$('view3d').hidden=!is3;
-  if(!is3){stopSweep();stopAnim3();}
-  if(n!==6){stop6();$('hint2d').style.visibility='';}
-  if(n===6&&st.selX===null&&st.pts.length){const S=stats(st.pts);if(S.ok){let best=st.pts[0],bd=-1;st.pts.forEach((p,i)=>{const sc=Math.min(Math.abs(S.b0+S.b1*p.x-S.ybar),Math.abs(S.res[i]));if(sc>bd){bd=sc;best=p;}});st.sel=best.id;st.selX=best.x;}}
-  render();window.scrollTo({top:0});document.querySelector('.side').scrollTop=0;
-  if(is3&&!V3.introDone){V3.introDone=true;intro3();}
+function initSel6(){if(!st.pts.length){st.selX=null;return;}const S=stats(st.pts);if(!S.ok){st.selX=null;return;}let best=st.pts[0],bd=-1;st.pts.forEach((p,i)=>{const sc=Math.min(Math.abs(S.b0+S.b1*p.x-S.ybar),Math.abs(S.res[i]));if(sc>bd){bd=sc;best=p;}});st.sel=best.id;st.selX=best.x;}
+function placeShared(cur){['sh3','sh4'].forEach(id=>{const el=$(id),slot=cur&&cur.querySelector(`.slot[data-for="${id}"]`);if(slot){slot.appendChild(el);el.hidden=false;}else el.hidden=true;});}
+function enter3(s){
+  const S=stats(st.pts);V3.hetero=(s===3);$('hetero').checked=V3.hetero;
+  if(s===1&&!V3.introDone){V3.introDone=true;intro3();return;}
+  V3.introDone=true;
+  if(s===2&&S.ok)anim3({th:alongTheta(S),ph:0,hs:1},1100);
+  else anim3({th:oblTheta(),ph:VIEW_OBL.ph,hs:1},900,s===3?()=>{const [a]=xRange();V3.curX=a;draw3();if(!V3.sweep)$('sweepBtn').click();}:null);
 }
-tabs.forEach(b=>b.addEventListener('click',()=>setTab(+b.dataset.tab)));
-document.querySelector('nav.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;let n=st.tab+(e.key==='ArrowRight'?1:-1);n=(n+8)%9+1;setTab(n);tabs[n-1].focus();});
+function goStep(ch,s){
+  st.ch=ch;st.s=s;const n=viewOf(ch,s);st.tab=n;
+  if(ch===1&&s>=2)st.revealed=true;
+  if(ch===1&&s===4)$('showSq').checked=false;
+  if(ch===1&&s===5)$('showSq').checked=true;
+  if(ch===5&&s===3)$('showAllDecomp').checked=true;
+  tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.ch==ch));
+  let cur=null;document.querySelectorAll('.step').forEach(p=>{const on=p.dataset.ch==ch&&p.dataset.s==s;p.classList.toggle('on',on);if(on)cur=p;});
+  placeShared(cur);
+  $('main').classList.toggle('full',n===9);
+  $('stepbar').hidden=(ch===7);
+  const is3=n===5,is8=n===8;$('chart').toggleAttribute('hidden',is3||is8);$('chart3d').toggleAttribute('hidden',!is3);$('apaWrap').hidden=!is8;
+  $('hint2d').hidden=(ch!==1);$('hint3d').hidden=(ch!==4);$('resetData').hidden=(ch===7);
+  if(!is3){stopSweep();stopAnim3();}
+  if(n!==6)stop6();
+  if(n===6&&s>=2&&!A6.done){stop6();A6.step=3;A6.a=1;A6.r=1;A6.done=true;}
+  if(n===6&&st.selX===null)initSel6();
+  const N=STEPS[ch];
+  $('dots').innerHTML=Array.from({length:N},(_,i)=>`<button class="dot${i+1===s?' cur':i+1<s?' done':''}" data-s="${i+1}" aria-label="第 ${i+1} 步"></button>`).join('');
+  $('stepLbl').textContent=`第 ${s} 步／共 ${N} 步`;
+  $('prevStep').disabled=(ch===1&&s===1);
+  $('nextStep').textContent=s<N?'下一步 ▶':(ch<6?'下一章 ▶':'自我檢測 ▶');
+  render();window.scrollTo({top:0});document.querySelector('.side').scrollTop=0;
+  if(ch===5&&s===1)play6();
+  if(is3)enter3(s);
+}
+function nextStep(){if(st.s<STEPS[st.ch])goStep(st.ch,st.s+1);else if(st.ch<7)goStep(st.ch+1,1);}
+function prevStep(){if(st.s>1)goStep(st.ch,st.s-1);else if(st.ch>1)goStep(st.ch-1,STEPS[st.ch-1]);}
+tabs.forEach(b=>b.addEventListener('click',()=>goStep(+b.dataset.ch,1)));
+$('nextStep').onclick=nextStep;$('prevStep').onclick=prevStep;
+$('dots').addEventListener('click',e=>{const b=e.target.closest('.dot');if(b)goStep(st.ch,+b.dataset.s);});
 
 /* ================= 自我檢測 ================= */
 const QUIZ=[
@@ -1669,7 +1757,7 @@ const QUIZ=[
   e:'斜率 b₁ 是 x 每增加一個單位時，ŷ 的平均變化量。「平均」兩個字很重要：個別某一天仍會有殘差。'},
  {q:'把最右邊（氣溫最高）的那個點往下拖到很低的位置，迴歸線會怎樣？',o:['完全不變，因為只有一個點','斜率變小，但線仍通過新的 (x̄, ȳ)','截距不變，只有斜率改變','線會平移，斜率不變'],a:1,
   e:'離 x̄ 愈遠的點，對斜率的影響（槓桿）愈大。往下拖會讓 Sxy 變小，斜率下降；同時 ȳ 也變小，但迴歸線永遠通過平均數交點。'},
- {q:'在第 5 頁的立體圖中拉動 x，發現每個 x 上的常態曲線愈往右愈矮、愈胖。這主要違反哪一個假設？',o:['線性','獨立性','常態性','變異數同質性'],a:3,
+ {q:'在第 4 章的立體圖中拉動 x，發現每個 x 上的常態曲線愈往右愈矮、愈胖。這主要違反哪一個假設？',o:['線性','獨立性','常態性','變異數同質性'],a:3,
   e:'曲線愈胖，代表在這個 x 下 y 的分散程度（σ）愈大；各個 x 的 σ 不一樣，就違反變異數同質性。這和殘差圖「左窄右寬」的漏斗狀是同一件事。山頂不排在直線上才是違反線性；曲線不對稱或不只一個山頂，才是違反常態性。'},
  {q:'迴歸的變異數分析得到 F(1, 10) = 38.5，p < .001。下列何者正確？',o:['氣溫一定是造成銷量增加的原因','可拒絕 H₀：β₁ = 0，氣溫對杯數有顯著的線性解釋力','模型的四個假設都已經成立','R² 一定大於 0.9'],a:1,
   e:'F 檢定只回答「迴歸線解釋的變異是否顯著大於雜訊」。它不證明因果，也不檢查假設；假設要另外用殘差圖判斷。F 顯著時 R² 不一定很高，樣本大時，R² 不高也可能顯著。'},
@@ -1689,7 +1777,7 @@ $('quizBox').addEventListener('click',e=>{
   const ex=box.querySelector('.exp');ex.classList.add('on');
   ex.innerHTML=`<strong>${j===q.a?'答對了。':'這題很多人會選錯，正確答案是 '+String.fromCharCode(65+q.a)+'。'}</strong> ${q.e}`;
   const k=Object.keys(answered).length;
-  if(k===QUIZ.length){const c=Object.values(answered).filter(Boolean).length;$('score').textContent=`完成！答對 ${c} / ${QUIZ.length} 題。`+(c<QUIZ.length?' 回到對應的分頁再操作一次，會更有感覺。':'');}
+  if(k===QUIZ.length){const c=Object.values(answered).filter(Boolean).length;$('score').textContent=`完成！答對 ${c} / ${QUIZ.length} 題。`+(c<QUIZ.length?' 回到對應的章節再操作一次，會更有感覺。':'');}
 });
 $('quizReset').onclick=buildQuiz;
 
@@ -1707,12 +1795,18 @@ window.addEventListener('resize',fitStage);fitStage();
 function toggleFS(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();}
 $('fsBtn').onclick=toggleFS;
 document.addEventListener('fullscreenchange',()=>{$('fsBtn').textContent=document.fullscreenElement?'離開全螢幕':'全螢幕';setTimeout(fitStage,50);});
-document.addEventListener('keydown',e=>{if((e.key==='f'||e.key==='F')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();toggleFS();}});
+document.addEventListener('keydown',e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key;
+  if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();nextStep();}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();prevStep();}
+  else if(k==='f'||k==='F'){e.preventDefault();toggleFS();}
+});
 
 /* ================= 啟動 ================= */
 buildQuiz();refit();
 resetUserLine();
-render();
+goStep(1,1);
 window.addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});});
 })();
 </script>
